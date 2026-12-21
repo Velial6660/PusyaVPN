@@ -1,6 +1,6 @@
 pkgname=pusyavpn
 pkgver=1.1.1
-pkgrel=2
+pkgrel=3
 pkgdesc='PusyaVPN desktop client with FPTN'
 arch=(x86_64)
 license=(custom MIT)

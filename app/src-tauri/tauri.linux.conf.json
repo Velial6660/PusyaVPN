@@ -21,14 +21,16 @@
       {
         "label": "main",
         "title": "PusyaVPN",
-        "width": 320,
+        "width": 270,
         "height": 480,
-        "resizable": false,
+        "resizable": true,
         "maximizable": false,
         "decorations": false,
         "center": true,
         "visible": false,
-        "backgroundColor": "#12151b"
+        "backgroundColor": "#12151b",
+        "minWidth": 250,
+        "minHeight": 360
       }
     ]
   }
