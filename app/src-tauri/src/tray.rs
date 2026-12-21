@@ -25,6 +25,13 @@ fn texts(lang: &str) -> [&'static str; 8] {
 
 pub fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
+        #[cfg(target_os = "linux")]
+        if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some() {
+            let app = app.clone();
+            if w.run_on_main_thread(move || crate::window_linux::present(&app)).is_ok() {
+                return;
+            }
+        }
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();

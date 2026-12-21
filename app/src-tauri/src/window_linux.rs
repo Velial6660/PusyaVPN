@@ -1,11 +1,12 @@
 use gtk::{gdk, glib, prelude::*, ApplicationWindow};
 use serde::{Deserialize, Serialize};
 use std::{
-    cell::Cell,
+    cell::{Cell, OnceCell},
     fs,
     path::{Path, PathBuf},
+    process::Command,
     sync::{Arc, Mutex},
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tauri::{AppHandle, Manager};
 
@@ -109,23 +110,87 @@ pub fn setup(app: &AppHandle, window: &ApplicationWindow) {
     prepare(window, initial, hyprland);
 
     if hyprland {
-        // Keep equal size hints through the first frame so Hyprland maps a floating window.
-        window.connect_map(|w| {
-            let first = Cell::new(true);
+        let mapped = state.clone();
+        window.connect_map(move |w| {
+            let state = mapped.clone();
+            let generation = state.lock().unwrap().generation;
+            let frame = Cell::new(0);
+            let placement = OnceCell::new();
+            let start = Instant::now();
             w.add_tick_callback(move |w, _| {
-                if first.replace(false) {
+                if state.lock().unwrap().generation != generation {
+                    return glib::ControlFlow::Break;
+                }
+                frame.set(frame.get() + 1);
+                if frame.get() == 1 {
                     return glib::ControlFlow::Continue;
                 }
-                constrain(w, None);
+                if frame.get() == 2 {
+                    w.set_resizable(true);
+                    constrain(w, None);
+                    let size = state.lock().unwrap().size;
+                    if generation != 0 {
+                        let _ = placement.set(restore_floating(size));
+                        w.resize(size.width, size.height);
+                    }
+                    return glib::ControlFlow::Continue;
+                }
+                if let Some(task) = placement.get() {
+                    let size = state.lock().unwrap().size;
+                    let settled = task.is_finished() && w.size() == (size.width, size.height);
+                    if !settled && start.elapsed() < Duration::from_millis(500) {
+                        return glib::ControlFlow::Continue;
+                    }
+                }
+                state.lock().unwrap().restoring = false;
                 glib::ControlFlow::Break
             });
         });
     }
 
-    window.connect_hide(move |w| {
-        let size = state.lock().unwrap().flush();
-        prepare(w, size, hyprland);
+    window.connect_hide(move |_| {
+        state.lock().unwrap().hidden(hyprland);
     });
+}
+
+pub fn present(app: &AppHandle) {
+    let Some(webview) = app.get_webview_window("main") else {
+        return;
+    };
+    let Ok(window) = webview.gtk_window() else {
+        let _ = webview.show();
+        return;
+    };
+    if !window.is_visible() {
+        let state = app.state::<Arc<Mutex<WindowSize>>>();
+        let size = state.lock().unwrap().size;
+        window.set_resizable(false);
+        prepare(&window, size, true);
+        window.show_all();
+    }
+    window.present();
+}
+
+fn placement_script(pid: u32, size: Size) -> String {
+    let Size { width, height } = size;
+    format!(
+        r#"
+local w = hl.get_active_window()
+if w and w.pid == {pid} and w.title == "PusyaVPN" and w.mapped and not w.floating then
+    hl.dispatch(hl.dsp.window.float({{ action = "toggle" }}))
+    hl.dispatch(hl.dsp.window.resize({{ x = {width}, y = {height}, exact = true }}))
+    hl.dispatch(hl.dsp.window.center())
+end"#
+    )
+}
+
+fn restore_floating(size: Size) -> std::thread::JoinHandle<()> {
+    let script = placement_script(std::process::id(), size);
+    std::thread::spawn(move || {
+        if let Err(e) = Command::new("hyprctl").args(["eval", &script]).output() {
+            eprintln!("Restoring PusyaVPN window: {e}");
+        }
+    })
 }
 
 pub fn remember(app: &AppHandle, width: i32, height: i32) {
@@ -138,6 +203,8 @@ struct WindowSize {
     path: PathBuf,
     size: Size,
     pending: Option<glib::SourceId>,
+    generation: u64,
+    restoring: bool,
 }
 
 impl WindowSize {
@@ -146,12 +213,14 @@ impl WindowSize {
             path,
             size,
             pending: None,
+            generation: 0,
+            restoring: false,
         }
     }
 
     fn changed(state: &Arc<Mutex<Self>>, next: Size) {
         let mut current = state.lock().unwrap();
-        if !next.valid() || next == current.size {
+        if current.restoring || !next.valid() || next == current.size {
             return;
         }
         current.size = next;
@@ -172,6 +241,12 @@ impl WindowSize {
         if let Err(e) = self.size.save(&self.path) {
             eprintln!("Saving window size: {e}");
         }
+    }
+
+    fn hidden(&mut self, hyprland: bool) {
+        self.flush();
+        self.generation += 1;
+        self.restoring = hyprland;
     }
 
     fn flush(&mut self) -> Size {
@@ -214,6 +289,24 @@ mod tests {
         fs::write(&path, "{").unwrap();
         assert_eq!(Size::restore(&path, Some(monitor)), DEFAULT);
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn remapping_does_not_store_the_tile_dimensions() {
+        let state = Arc::new(Mutex::new(WindowSize::new(PathBuf::new(), DEFAULT)));
+        let tile = Size {
+            width: 920,
+            height: 479,
+        };
+        for generation in 1..=3 {
+            state.lock().unwrap().hidden(true);
+            WindowSize::changed(&state, tile);
+            let mut s = state.lock().unwrap();
+            assert_eq!(s.generation, generation);
+            assert_eq!(s.size, DEFAULT);
+            assert!(s.pending.is_none());
+            s.restoring = false;
+        }
     }
 
     #[test]
