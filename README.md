@@ -1,55 +1,104 @@
-# PusyaVPN
+<p align="center">
+  <img src="app/src-tauri/icons/128x128.png" width="80" alt="">
+</p>
+<h1 align="center">PusyaVPN</h1>
+<p align="center">
+  <strong>Русский</strong> · <a href="README.en.md">English</a>
+</p>
+<p align="center">
+  <a href="#windows">Windows</a> · <a href="#android">Android</a> · <a href="#linux">Linux</a> · <a href="#help">Помощь</a>
+</p>
 
-[Linux](LINUX.md) · [Android](ports/android/) · [Desktop](app/)
+PusyaVPN подключает компьютер или телефон к VPN по ключу FPTN. Список доступных серверов уже есть в ключе. Вводить адреса вручную не нужно.
 
-Android uses a vendored FPTN tree. Supply any required google-services.json and signing credentials locally.
+## С чего начать
 
-# PusyaVPN for Windows
+1. Откройте [бота PusyaVPN в Telegram](https://t.me/MyPayAmnezia_bot) и выберите **Мой ключ**. Скопируйте ключ целиком, начиная с `fptn:` или `fptnb:`.
+2. Выберите свою систему в таблице и откройте инструкцию. Для первого подключения оставьте автоматический выбор сервера.
 
-A desktop client for Windows 10/11 built on the FPTN VPN core (MIT).
+| Система | Установочный файл | Версия |
+| --- | --- | --- |
+| [Windows 10 и 11 · x64](#windows) | `PusyaVPN_1.1.1_x64-setup.exe` | 1.1.1 |
+| [Android 8.0 и новее](#android) | `PusyaVPN_Android_1.0.0.1-test.apk` | 1.0.0.1 · тестовая |
+| [Ryoku и Arch Linux · x86_64](#linux) | `pusyavpn-1.1.1-5-x86_64.pkg.tar.zst` | 1.1.1-5 |
 
-## Structure
+Пока в [Releases](https://github.com/Velial6660/PusyaVPN/releases) нет установочных файлов. Запросите нужный файл у владельца проекта. **Code → Download ZIP** скачивает исходный код. Для самостоятельной сборки есть [отдельное руководство](BUILD.md).
 
-- `app/` is the Tauri app.
-  - `app/src/` is the interface (HTML/CSS/JS, RU/EN).
-  - `app/src-tauri/src/` is the logic:
-    - `token.rs` parses `fptn:` / `fptnb:` keys.
-    - `vpn.rs` starts the core and reconnects when the connection drops.
-    - `firewall.rs` is the kill switch, built on Windows Firewall.
-    - `sys.rs` holds DPAPI, traffic counters, autostart and ping.
-    - `tray.rs` is the tray icon.
-- `core/` holds the FPTN core build.
-  - `fptn-pusya.patch` lets the app stop the core cleanly over stdin and adds `PUSYA:*` status lines.
-  - `build-core.ps1` builds `fptn-client-cli.exe` and copies it, with `wintun.dll`, into `app/src-tauri/resources/core`.
-- `mockup/` is the approved mockup.
+<details>
+<summary>Как проверить скачанный файл по SHA-256</summary>
 
-## Build
+В папке с файлом выполните в PowerShell команду `Get-FileHash .\PusyaVPN_1.1.1_x64-setup.exe -Algorithm SHA256` или в Linux команду `sha256sum ./pusyavpn-1.1.1-5-x86_64.pkg.tar.zst`. Для APK подставьте его имя. Сравните результат со строкой своего файла. Если значения отличаются, уточните версию у владельца до установки.
 
-```powershell
-# 1. VPN core (the first run takes a while, because Conan builds boost and friends)
-powershell -ExecutionPolicy Bypass -File core\build-core.ps1
-
-# 2. App and installer
-cd app
-npm install
-npx tauri build
-# result: app\src-tauri\target\release\bundle\nsis\PusyaVPN_1.0.0_x64-setup.exe
+```text
+b3a9bbb5f844c3a599bf5fad7536d6bc86b2dff94036665b7867cab05876fdda  PusyaVPN_1.1.1_x64-setup.exe
+af84562dc4af4f14535aa6271e297e4d13e35783ed995d8187736c0bf706ae3f  PusyaVPN_Android_1.0.0.1-test.apk
+d9006e40eb1901425ef03626116f91ddd7c930e92eb2486f43b382cbdb647af4  pusyavpn-1.1.1-5-x86_64.pkg.tar.zst
 ```
 
-Tools live in `D:\dev`:
+</details>
 
-| Path | Tool |
+> [!IMPORTANT]
+> Ключ даёт доступ к вашему VPN. Не публикуйте его, личную ссылку из бота или снимки экрана с этими данными. Для первого подключения нужен сам ключ. Личную ссылку можно привязать позже.
+
+<a id="windows"></a>
+## Windows
+
+1. Запустите установщик `.exe` и следуйте подсказкам. Проверьте источник файла перед подтверждением запроса администратора. Клиенту нужны права для создания сетевого адаптера и настройки маршрутов.
+2. Откройте **PusyaVPN** из меню «Пуск». На экране **Добавьте ключ доступа** нажмите **Вставить → Подключиться**.
+3. Дождитесь статуса **VPN подключён**. Чтобы завершить соединение, нажмите **Отключить**.
+
+Крестик скрывает окно в системный трей. Для полного выхода нажмите правой кнопкой на значок PusyaVPN рядом с часами и выберите **Выход**. Если значка нет, раскройте скрытые значки.
+
+<a id="android"></a>
+## Android
+
+Это отладочная сборка для тестирования. Она может отображаться как **PusyaVPN debug**. APK поддерживает ARM64, ARMv7 и x86_64.
+
+1. Откройте APK из загрузок. Если Android запросит разрешение на установку из этого источника, дайте его только приложению, из которого открыли проверенный файл. После установки разрешение можно отключить.
+2. Скопируйте ключ из бота. В PusyaVPN нажмите **Коснитесь, чтобы вставить ключ** или значка вставки. Нажмите **Добавить ключ**.
+3. На главном экране выберите сервер и нажмите кнопку подключения. Подтвердите системный запрос на создание VPN-подключения.
+4. После подключения появятся имя сервера и время соединения. Чтобы отключиться, нажмите ту же кнопку ещё раз.
+
+**Как заменить ключ.** Откройте **Настройки → Обновление токена** и вставьте актуальный ключ. Если на телефоне уже работает другой VPN, отключите его перед подключением.
+
+<a id="linux"></a>
+## Linux
+
+Готовый пакет предназначен для Ryoku и Arch Linux x86_64. Он включает клиент, ядро FPTN и системный помощник.
+
+1. Откройте терминал в папке со скачанным пакетом и выполните команду установки.
+
+   ```bash
+   sudo pacman -U ./pusyavpn-1.1.1-5-x86_64.pkg.tar.zst
+   ```
+
+2. Запустите **PusyaVPN** из меню приложений или командой `pusyavpn` от обычного пользователя.
+3. Нажмите **Вставить → Подключиться**. Подтвердите запрос polkit для запуска ядра. При первом запуске оставьте **Kill Switch** выключенным.
+4. Дождитесь статуса **VPN подключён**. Кнопка **Отключить** завершает соединение. Крестик скрывает окно в трей, а **Выход** в меню трея закрывает клиент.
+
+В Hyprland размер окна можно менять за край. Если размер не восстановился, проверьте, появился ли файл `~/.config/PusyaVPN/window.json`. [Сборка Linux и экспериментальный AppImage](LINUX.md).
+
+## Управление на компьютере
+
+| Задача | Что сделать |
 | --- | --- |
-| `BuildTools` | MSVC |
-| `rust` | Rust |
-| `pyenv` | conan, cmake |
-| `nasm` | NASM |
-| `conan` | Conan cache |
+| Сменить сервер | Отключитесь, откройте **Серверы**, выберите страну или **Автовыбор** и подключитесь снова. |
+| Добавить второй ключ | Откройте **Настройки → Добавить ещё ключ**. Для смены профиля отключитесь и выберите **Активный ключ**. |
+| Обновлять ключ автоматически | Откройте **Настройки → Обновление ключа** и вставьте личную ссылку из бота целиком, включая часть после `#`, и нажмите **Привязать**. Новый ключ применится при следующем подключении. |
+| Подключаться при входе | В настройках включите автозапуск приложения и **Подключаться при запуске**. |
+| Обновить программу | Отключитесь, выберите **Выход** в трее и установите новую версию поверх текущей. На Linux подставьте имя нового файла в команду установки. |
 
-## Where the app keeps data
+<a id="help"></a>
+## Если что-то пошло не так
 
-`%APPDATA%\PusyaVPN\` holds:
+**Ключ не вставляется или не распознан.** Снова скопируйте только ключ из раздела **Мой ключ**. На Android поле берёт содержимое из буфера обмена, поэтому клавиатура может не открыться.
 
-- `settings.json`, with the key encrypted by DPAPI;
-- `pusyavpn.log`;
-- `logs\` (the core's logs).
+**Не удаётся подключиться.** Проверьте доступ в интернет без VPN и попробуйте другой сервер. На компьютере откройте **Главная → Проверить подключение**. На Linux для сохранения ключа нужно разблокированное хранилище Secret Service, а для запроса прав нужен работающий агент polkit.
+
+**После отключения нет интернета.** Если сработал Kill Switch, нажмите **Восстановить интернет**. Это остановит VPN и разрешит прямой трафик. В Linux экспериментальный Kill Switch действует на весь компьютер, включая исключения раздельной маршрутизации. [Восстановление без интерфейса](LINUX.md#recovery).
+
+**Нужна помощь?** Напишите в [бот PusyaVPN](https://t.me/MyPayAmnezia_bot). Укажите ОС, версию клиента, шаги до ошибки и её текст. Перед отправкой удалите из отчёта личные данные.
+
+---
+
+[English](README.en.md) · [Сборка из исходников](BUILD.md) · [Лицензия ядра FPTN](ports/linux/LICENSE)
