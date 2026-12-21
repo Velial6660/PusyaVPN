@@ -1,6 +1,12 @@
 use gtk::{gdk, glib, prelude::*, ApplicationWindow};
 use serde::{Deserialize, Serialize};
-use std::{cell::Cell, fs, path::Path, rc::Rc, time::Duration};
+use std::{
+    cell::Cell,
+    fs,
+    path::{Path, PathBuf},
+    rc::Rc,
+    time::Duration,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 struct Size {
@@ -22,15 +28,18 @@ impl Size {
         self.width >= MIN.width && self.height >= MIN.height
     }
 
-    fn restore(path: &Path, area: Size) -> Self {
+    fn restore(path: &Path, area: Option<Size>) -> Self {
         let saved = fs::read(path)
             .ok()
             .and_then(|bytes| serde_json::from_slice::<Self>(&bytes).ok())
             .filter(|s| s.valid())
             .unwrap_or(DEFAULT);
+        let Some(area) = area.filter(|s| s.valid()) else {
+            return saved;
+        };
         Self {
-            width: saved.width.min(area.width.max(MIN.width)),
-            height: saved.height.min(area.height.max(MIN.height)),
+            width: saved.width.min(area.width),
+            height: saved.height.min(area.height),
         }
     }
 
@@ -79,15 +88,12 @@ pub fn setup(window: &ApplicationWindow) {
         .and_then(|w| display.monitor_at_window(&w))
         .or_else(|| display.primary_monitor())
         .or_else(|| display.monitor(0));
-    let area = monitor
-        .map(|m| m.workarea())
-        .map(|r| Size {
-            width: r.width(),
-            height: r.height(),
-        })
-        .unwrap_or(DEFAULT);
+    let area = monitor.map(|m| m.workarea()).map(|r| Size {
+        width: r.width(),
+        height: r.height(),
+    });
     let initial = Size::restore(&path, area);
-    let size = Rc::new(Cell::new(initial));
+    let state = Rc::new(WindowSize::new(path, initial));
     let hyprland = std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some();
     window.set_position(gtk::WindowPosition::Center);
     prepare(window, initial, hyprland);
@@ -106,54 +112,85 @@ pub fn setup(window: &ApplicationWindow) {
         });
     }
 
-    let pending = Rc::new(Cell::new(None::<glib::SourceId>));
-    let timer = pending.clone();
-    let current = size.clone();
-    let file = path.clone();
-    window.connect_configure_event(move |w, event| {
-        let (width, height) = event.size();
-        let next = Size {
-            width: width as i32,
-            height: height as i32,
-        };
-        let blocked = gdk::WindowState::MAXIMIZED
-            | gdk::WindowState::FULLSCREEN
-            | gdk::WindowState::TILED
-            | gdk::WindowState::ICONIFIED;
-        if !w.is_mapped()
-            || !next.valid()
-            || next == current.get()
-            || w.window()
-                .is_none_or(|native| native.state().intersects(blocked))
-        {
-            return false;
+    let resizing = state.clone();
+    window.connect_size_allocate(move |w, allocation| {
+        if w.is_mapped() {
+            resizing.changed(allocation.width(), allocation.height(), window_state(w));
         }
-        current.set(next);
-        if let Some(id) = timer.take() {
-            id.remove();
-        }
-        let clear = timer.clone();
-        let path = file.clone();
-        timer.set(Some(glib::timeout_add_local_once(
-            Duration::from_millis(350),
-            move || {
-                clear.take();
-                if let Err(e) = next.save(&path) {
-                    eprintln!("Saving window size: {e}");
-                }
-            },
-        )));
-        false
     });
     window.connect_hide(move |w| {
-        if let Some(id) = pending.take() {
-            id.remove();
-            if let Err(e) = size.get().save(&path) {
-                eprintln!("Saving window size: {e}");
-            }
-        }
-        prepare(w, size.get(), hyprland);
+        let size = state.hide(w.allocated_width(), w.allocated_height(), window_state(w));
+        prepare(w, size, hyprland);
     });
+}
+
+fn window_state(window: &ApplicationWindow) -> gdk::WindowState {
+    window
+        .window()
+        .map(|w| w.state())
+        .unwrap_or_else(gdk::WindowState::empty)
+}
+
+struct WindowSize {
+    path: PathBuf,
+    size: Cell<Size>,
+    pending: Cell<Option<glib::SourceId>>,
+}
+
+impl WindowSize {
+    fn new(path: PathBuf, initial: Size) -> Self {
+        Self {
+            path,
+            size: Cell::new(initial),
+            pending: Cell::new(None),
+        }
+    }
+
+    fn update(&self, width: i32, height: i32, flags: gdk::WindowState) -> bool {
+        let next = Size { width, height };
+        let blocked = gdk::WindowState::MAXIMIZED
+            | gdk::WindowState::FULLSCREEN
+            | gdk::WindowState::ICONIFIED;
+        if !next.valid() || flags.intersects(blocked) || next == self.size.get() {
+            return false;
+        }
+        self.size.set(next);
+        true
+    }
+
+    fn cancel(&self) {
+        if let Some(id) = self.pending.take() {
+            id.remove();
+        }
+    }
+
+    fn save(&self) {
+        if let Err(e) = self.size.get().save(&self.path) {
+            eprintln!("Saving window size: {e}");
+        }
+    }
+
+    fn changed(self: &Rc<Self>, width: i32, height: i32, flags: gdk::WindowState) {
+        if !self.update(width, height, flags) {
+            return;
+        }
+        self.cancel();
+        let state = self.clone();
+        self.pending.set(Some(glib::timeout_add_local_once(
+            Duration::from_millis(350),
+            move || {
+                state.pending.take();
+                state.save();
+            },
+        )));
+    }
+
+    fn hide(&self, width: i32, height: i32, flags: gdk::WindowState) -> Size {
+        self.cancel();
+        self.update(width, height, flags);
+        self.save();
+        self.size.get()
+    }
 }
 
 #[cfg(test)]
@@ -169,23 +206,68 @@ mod tests {
             width: 1920,
             height: 1040,
         };
-        assert_eq!(Size::restore(&path, monitor), DEFAULT);
+        assert_eq!(Size::restore(&path, Some(monitor)), DEFAULT);
         let saved = Size {
             width: 355,
             height: 640,
         };
         saved.save(&path).unwrap();
-        assert_eq!(Size::restore(&path, monitor), saved);
+        assert_eq!(Size::restore(&path, Some(monitor)), saved);
         let smaller = Size {
             width: 310,
             height: 510,
         };
-        assert_eq!(Size::restore(&path, smaller), smaller);
-        assert_eq!(Size::restore(&path, monitor), saved);
+        assert_eq!(Size::restore(&path, Some(smaller)), smaller);
+        assert_eq!(Size::restore(&path, Some(monitor)), saved);
         fs::write(&path, r#"{"width":0,"height":-1}"#).unwrap();
-        assert_eq!(Size::restore(&path, monitor), DEFAULT);
+        assert_eq!(Size::restore(&path, Some(monitor)), DEFAULT);
         fs::write(&path, "{").unwrap();
-        assert_eq!(Size::restore(&path, monitor), DEFAULT);
+        assert_eq!(Size::restore(&path, Some(monitor)), DEFAULT);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn hiding_flushes_the_latest_size_and_cancels_stale_writes() {
+        let dir = std::env::temp_dir().join(format!("pusyavpn-hide-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("window.json");
+        let state = Rc::new(WindowSize::new(path.clone(), DEFAULT));
+        let flags = gdk::WindowState::TILED;
+        state.changed(290, 520, flags);
+        let context = glib::MainContext::default();
+        let start = std::time::Instant::now();
+        while !path.exists() && start.elapsed() < Duration::from_secs(2) {
+            context.iteration(false);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(
+            Size::restore(&path, None),
+            Size {
+                width: 290,
+                height: 520
+            }
+        );
+        state.changed(300, 540, flags);
+        state.changed(330, 580, flags);
+        let last = Size {
+            width: 350,
+            height: 610,
+        };
+        assert_eq!(state.hide(350, 610, flags), last);
+        assert!(state.pending.take().is_none());
+        assert_eq!(Size::restore(&path, None), last);
+        assert_eq!(state.hide(1, 1, gdk::WindowState::empty()), last);
+        assert_eq!(state.hide(1920, 1080, gdk::WindowState::FULLSCREEN), last);
+        let reopened = WindowSize::new(path.clone(), Size::restore(&path, None));
+        assert_eq!(reopened.size.get(), last);
+        reopened.hide(400, 660, gdk::WindowState::empty());
+        assert_eq!(
+            Size::restore(&path, None),
+            Size {
+                width: 400,
+                height: 660
+            }
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 }
