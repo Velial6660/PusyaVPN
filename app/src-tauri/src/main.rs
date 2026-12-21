@@ -9,6 +9,8 @@ mod sys;
 mod token;
 mod tray;
 mod vpn;
+#[cfg(target_os = "linux")]
+mod window_linux;
 
 use serde::{Deserialize, Serialize};
 use settings::Settings;
@@ -410,6 +412,8 @@ fn main() {
             }
 
             if let Some(w) = app.get_webview_window("main") {
+                #[cfg(target_os = "linux")]
+                window_linux::setup(&w.gtk_window()?);
                 if !minimized {
                     let _ = w.show();
                 }
