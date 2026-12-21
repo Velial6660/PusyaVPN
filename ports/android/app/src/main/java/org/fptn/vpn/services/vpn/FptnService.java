@@ -98,7 +98,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -147,8 +146,7 @@ public class FptnService extends VpnService {
     // validation probe (which is routinely blocked in censored networks) — it is only a hint.
     private static final long VALIDATED_GRACE_PERIOD_MS = 2000L;
     private final Handler restoreHandler = new Handler(Looper.getMainLooper());
-    private final AtomicBoolean waitProceeded = new AtomicBoolean(false);
-    private final Runnable proceedAfterGraceRunnable = this::proceedFromWait;
+    private volatile boolean stopping;
 
     // Pending Intent for launch MainActivity when notification tapped
     private PendingIntent launchMainActivityPendingIntent;
@@ -235,16 +233,20 @@ public class FptnService extends VpnService {
 
     public void disconnectSilently(int senderConnectionId) {
         FptnConnection current = activeConnection.get();
-        if (current == null || current.getConnectionId() != senderConnectionId) {
+        if (stopping || current == null || current.getConnectionId() != senderConnectionId) {
             return;
         }
         XLog.tag(TAG).w("DISCONNECT REASON: silent disconnect requested [connectionId=%d] — TUN gone or foreign VPN detected", senderConnectionId);
-        executorService.submit(() -> disconnect(null, getString(R.string.disconnect_reason_vpn_conflict)));
+        executorService.submit(() -> {
+            if (isCurrentConnection(current)) {
+                disconnect(null, getString(R.string.disconnect_reason_vpn_conflict));
+            }
+        });
     }
 
     public void sendExceptionToService(PVNClientException exception, int senderConnectionId) {
         FptnConnection current = activeConnection.get();
-        if (current == null || current.getConnectionId() != senderConnectionId) {
+        if (stopping || current == null || current.getConnectionId() != senderConnectionId) {
             XLog.tag(TAG).d("Ignoring stale exception [from=id%d, active=%s, code=%s]",
                     senderConnectionId,
                     current != null ? String.valueOf(current.getConnectionId()) : "none",
@@ -317,13 +319,9 @@ public class FptnService extends VpnService {
     }
 
     public void updateConnectionState(ConnectionState connectionState, int reconnectionCount, int senderConnectionId, String disconnectReason) {
-        if (connectionState == ConnectionState.DISCONNECTED) {
-            FptnConnection current = activeConnection.get();
-            if (current != null && current.getConnectionId() != senderConnectionId) {
-                XLog.tag(TAG).d("Ignoring stale DISCONNECTED [from=id%d, active=id%d]",
-                        senderConnectionId, current.getConnectionId());
-                return;
-            }
+        FptnConnection current = activeConnection.get();
+        if (stopping || current == null || current.getConnectionId() != senderConnectionId) {
+            return;
         }
         switchState(connectionState, reconnectionCount, disconnectReason);
     }
@@ -452,6 +450,7 @@ public class FptnService extends VpnService {
                 XLog.tag(TAG).w("Ignoring CONNECT — connection attempt already in progress [state=%s]", currentState);
                 return START_STICKY;
             }
+            stopping = false;
             sessionEstablished = false;
             coldConnectAttempt = true;
             startForegroundWithNotification(getString(R.string.connecting));
@@ -468,7 +467,8 @@ public class FptnService extends VpnService {
 
             startConnectionAttempt(intent.getIntExtra(SELECTED_SERVER, SELECTED_SERVER_ID_AUTO));
 
-        } else if (ACTION_DISCONNECT.equals(intent.getAction()) && isActiveState) {
+        } else if (ACTION_DISCONNECT.equals(intent.getAction())) {
+            cancelRecovery();
             XLog.tag(TAG).i("User-initiated disconnect");
 
             if (submittedConnectionAttempt != null && !submittedConnectionAttempt.isDone()) {
@@ -502,6 +502,7 @@ public class FptnService extends VpnService {
     @Override
     public void onRevoke() {
         XLog.tag(TAG).i("VPN permission revoked — another VPN took over, disconnecting");
+        cancelRecovery();
         pendingRevokeReason = getString(R.string.disconnect_reason_vpn_revoked);
         executorService.submit(() -> disconnect(null, pendingRevokeReason));
     }
@@ -587,7 +588,18 @@ public class FptnService extends VpnService {
         }
     }
 
-    public void enterWaitingForNetwork(int serverId) {
+    public synchronized void waitForNetwork(FptnConnection source, int serverId) {
+        if (isCurrentConnection(source)) {
+            enterWaitingForNetwork(serverId);
+        }
+    }
+
+    boolean isCurrentConnection(FptnConnection source) {
+        return !stopping && activeConnection.get() == source;
+    }
+
+    private synchronized void enterWaitingForNetwork(int serverId) {
+        if (stopping) return;
         XLog.tag(TAG).i("Network offline — entering WAITING_FOR_NETWORK [pendingServerId=%d]", serverId);
         restoringSession = true;
         // A genuine network-loss episode gives the server a fresh set of retries once it returns.
@@ -609,21 +621,22 @@ public class FptnService extends VpnService {
 
     private synchronized void registerNetworkWaitCallback() {
         unregisterNetworkWaitCallback();
-        waitProceeded.set(false);
-        restoreHandler.removeCallbacks(proceedAfterGraceRunnable);
+        if (stopping) return;
         networkWaitCallback = new ConnectivityManager.NetworkCallback() {
+            private final Runnable resume = () -> proceedFromWait(this);
+
             @Override
             public void onAvailable(@NonNull Network network) {
                 NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(network);
                 if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
                     XLog.tag(TAG).i("Network available and validated — resuming connection");
-                    proceedFromWait();
+                    proceedFromWait(this);
                 } else {
                     // The link is up but Android hasn't validated it yet. Don't block on validation —
                     // it is frequently unreachable under censorship. Wait a short grace period for
                     // validation to arrive (onCapabilitiesChanged), then attempt anyway.
                     XLog.tag(TAG).i("Network available but not yet validated — attempting in up to %dms", VALIDATED_GRACE_PERIOD_MS);
-                    restoreHandler.postDelayed(proceedAfterGraceRunnable, VALIDATED_GRACE_PERIOD_MS);
+                    restoreHandler.postDelayed(resume, VALIDATED_GRACE_PERIOD_MS);
                 }
             }
 
@@ -631,7 +644,7 @@ public class FptnService extends VpnService {
             public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities caps) {
                 if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
                     XLog.tag(TAG).i("Network validated — resuming connection");
-                    proceedFromWait();
+                    proceedFromWait(this);
                 }
             }
         };
@@ -641,11 +654,10 @@ public class FptnService extends VpnService {
 
     // Resume a pending connection attempt once — guarded so the validated-now path and the
     // grace-period timeout can't both fire.
-    private void proceedFromWait() {
-        if (!waitProceeded.compareAndSet(false, true)) {
+    private synchronized void proceedFromWait(ConnectivityManager.NetworkCallback source) {
+        if (stopping || networkWaitCallback != source) {
             return;
         }
-        restoreHandler.removeCallbacks(proceedAfterGraceRunnable);
         unregisterNetworkWaitCallback();
         updateNotificationWithMessage(getString(R.string.connecting), "");
         startConnectionAttempt(pendingServerId);
@@ -688,7 +700,8 @@ public class FptnService extends VpnService {
         }
     }
 
-    private void startConnectionAttempt(int initialServerId) {
+    private synchronized void startConnectionAttempt(int initialServerId) {
+        if (stopping) return;
         submittedConnectionAttempt = executorService.submit(() -> {
             try {
                 setConnectionState(ConnectionState.CONNECTING, null);
@@ -980,8 +993,14 @@ public class FptnService extends VpnService {
                 preFetchedDnsServers
         );
         connection.setConfigureVpnIntent(launchMainActivityPendingIntent);
-        setActiveConnection(connection);
-        connection.start();
+        synchronized (this) {
+            if (!stopping && !Thread.currentThread().isInterrupted()) {
+                setActiveConnection(connection);
+                connection.start();
+                return;
+            }
+        }
+        connection.shutdown();
     }
 
     private void handleFallbackToAllServers() {
@@ -1189,11 +1208,16 @@ public class FptnService extends VpnService {
         }
     }
 
-    private void disconnect(PVNClientException exception, String disconnectReasonKey) {
-        // Cancel any pending restore work so a scheduled retry can't resurrect a torn-down session.
+    private synchronized void cancelRecovery() {
+        stopping = true;
+        unregisterNetworkWaitCallback();
         restoringSession = false;
         restoreRetryCount.set(0);
         restoreHandler.removeCallbacksAndMessages(null);
+    }
+
+    private void disconnect(PVNClientException exception, String disconnectReasonKey) {
+        cancelRecovery();
         // Stop an in-flight scan/connect task too — otherwise it can outlive this disconnect
         // and re-establish a session nobody asked for. Self-cancel (when disconnect runs inside
         // that very task) is harmless: nothing below blocks on the interrupt flag.
