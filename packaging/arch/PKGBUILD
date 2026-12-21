@@ -1,0 +1,12 @@
+pkgname=pusyavpn
+pkgver=1.1.1
+pkgrel=1
+pkgdesc='PusyaVPN desktop client with FPTN'
+arch=(x86_64)
+license=(custom MIT)
+depends=(webkit2gtk-4.1 gtk3 libayatana-appindicator libsecret polkit python nftables iproute2 curl xdg-utils)
+options=(!strip !debug)
+
+package() {
+    cp -a "$startdir/root/." "$pkgdir/"
+}

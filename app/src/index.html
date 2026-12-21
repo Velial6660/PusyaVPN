@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PusyaVPN</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="win">
+  <header class="titlebar" data-tauri-drag-region>
+    <b data-tauri-drag-region>PusyaVPN</b>
+    <span class="sp" data-tauri-drag-region></span>
+    <button class="tb-btn" id="btn-min" aria-label="minimize">
+      <svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <button class="tb-btn close" id="btn-close" aria-label="close">
+      <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </header>
+
+  <!-- ============ Welcome / key ============ -->
+  <section class="screen" id="scr-welcome">
+    <div class="content">
+      <form class="welcome" id="key-form">
+        <div class="welcome-language">
+          <label for="welcome-lang" data-i18n="language"></label>
+          <select class="sel" id="welcome-lang"><option value="ru">Русский</option><option value="en">English</option></select>
+        </div>
+        <h2 data-i18n="welcome_title"></h2>
+        <p data-i18n="welcome_text"></p>
+        <div class="key-tools">
+          <label for="key-input" data-i18n="access_key"></label>
+          <button type="button" class="ghost" id="btn-paste" data-i18n="paste"></button>
+        </div>
+        <textarea class="key" id="key-input" placeholder="fptn:…" spellcheck="false" autocomplete="off" aria-describedby="key-err"></textarea>
+        <p class="err" id="key-err" role="status" hidden></p>
+        <button type="submit" class="big go" id="btn-key-save" data-i18n="btn_connect"></button>
+        <div class="key-actions">
+          <button type="button" class="ghost" id="btn-key-help" data-i18n="key_help"></button>
+          <button type="button" class="ghost small" id="btn-key-cancel" data-i18n="cancel" hidden></button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ Home ============ -->
+  <section class="screen" id="scr-home">
+    <div class="content">
+      <div class="hero">
+        <div class="status">
+          <span class="status-dot st-off" id="status-dot" aria-hidden="true"></span>
+          <span id="status" role="status"></span>
+        </div>
+        <div class="sub" id="sub"></div>
+        <button class="big go" id="btn-main"></button>
+        <div class="connection-error" id="connection-error" hidden>
+          <p id="connection-error-text" role="alert"></p>
+          <button type="button" class="ghost" id="btn-error-server" data-i18n="choose_server"></button>
+        </div>
+        <div class="toast" id="toast" hidden></div>
+      </div>
+      <button type="button" class="card srv" id="srv-card">
+        <span class="flag" id="srv-flag" aria-hidden="true" hidden></span>
+        <span class="t"><small data-i18n="server_label"></small><strong id="srv-title"></strong><small id="srv-sub" hidden></small></span>
+        <span class="ping" id="srv-ping"></span><span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div class="stats" id="stats" hidden>
+        <div class="card"><small data-i18n="download"></small><b id="dl">—</b></div>
+        <div class="card"><small data-i18n="upload"></small><b id="ul">—</b></div>
+      </div>
+      <section class="utility-card" id="kill-card" aria-labelledby="kill-title" hidden>
+        <h2 id="kill-title" data-i18n="kill_switch"></h2>
+        <p id="kill-status" role="status"></p>
+        <p class="utility-note" id="kill-note" data-i18n="kill_restore_note" hidden></p>
+        <button type="button" class="ghost" id="btn-restore" data-i18n="kill_restore" hidden></button>
+      </section>
+      <div class="home-tools">
+        <button type="button" class="ghost" id="btn-diagnostics" data-i18n="diagnostics_run" aria-expanded="false" aria-controls="diagnostics-card"></button>
+      </div>
+      <section class="utility-card" id="diagnostics-card" aria-labelledby="diagnostics-title" hidden>
+        <h2 id="diagnostics-title" data-i18n="diagnostics_title"></h2>
+        <p id="diagnostics-status" role="status"></p>
+        <pre class="diagnostics-report" id="diagnostics-report" hidden></pre>
+        <button type="button" class="ghost" id="btn-copy-report" data-i18n="diagnostics_copy" hidden></button>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ Servers ============ -->
+  <section class="screen" id="scr-servers">
+    <div class="content">
+      <h2 data-i18n="servers"></h2>
+      <input class="search" id="srv-search" data-i18n-ph="search">
+      <div class="group">
+        <button type="button" class="row click" data-server="auto">
+          <span class="t"><span data-i18n="auto"></span><small data-i18n="auto_sub"></small></span>
+          <span class="check">✓</span>
+        </button>
+      </div>
+      <div class="sec" id="srv-count"></div>
+      <div class="group" id="srv-list"></div>
+      <p class="hint" data-i18n="servers_hint"></p>
+    </div>
+  </section>
+
+  <!-- ============ Settings ============ -->
+  <section class="screen" id="scr-settings">
+    <div class="content">
+      <h2 data-i18n="settings"></h2>
+
+      <div class="group">
+        <div class="row">
+          <div class="t"><label for="sel-key" data-i18n="key_active"></label><small id="key-switch-note" data-i18n="key_switch_note" hidden></small></div>
+          <select class="sel" id="sel-key"></select>
+        </div>
+        <button type="button" class="row click" id="row-key"><span class="t"><span data-i18n="access_key"></span><small id="key-masked"></small></span><span class="val accent" data-i18n="change"></span></button>
+        <button type="button" class="row click" id="row-add-key"><span class="t" data-i18n="add_key"></span><span class="chev" aria-hidden="true">›</span></button>
+        <div class="row"><div class="t" data-i18n="language"></div>
+          <span class="seg" data-key="lang"><button type="button" data-v="ru" lang="ru">RU</button><button type="button" data-v="en" lang="en">EN</button></span></div>
+        <div class="row"><label class="t" for="sel-theme" data-i18n="theme"></label>
+          <select class="sel" id="sel-theme">
+            <option value="dark" data-i18n="theme_dark"></option>
+            <option value="light" data-i18n="theme_light"></option>
+            <option value="gradient" data-i18n="theme_gradient"></option>
+            <option value="pink" data-i18n="theme_pink"></option>
+            <option value="mono" data-i18n="theme_mono"></option>
+          </select>
+        </div>
+        <div class="row"><div class="t" id="label-autostart" data-i18n="autostart"></div><button type="button" role="switch" aria-checked="false" aria-labelledby="label-autostart" class="sw" data-key="autostart"></button></div>
+        <div class="row"><div class="t" id="label-connect-start" data-i18n="connect_on_start"></div><button type="button" role="switch" aria-checked="false" aria-labelledby="label-connect-start" class="sw" data-key="connect_on_start"></button></div>
+        <div class="row"><div class="t"><span id="label-kill-switch" data-i18n="kill_switch"></span><small data-i18n="kill_switch_sub"></small></div><button type="button" role="switch" aria-checked="false" aria-labelledby="label-kill-switch" class="sw" data-key="kill_switch"></button></div>
+      </div>
+
+      <details class="advanced" id="key-sync">
+        <summary data-i18n="key_sync_title"></summary>
+        <div class="utility-card">
+          <p data-i18n="key_sync_hint"></p>
+          <form id="key-sync-form">
+            <label for="key-page-url" data-i18n="key_sync_link"></label>
+            <input type="password" id="key-page-url" class="search" autocomplete="off" spellcheck="false">
+            <button type="submit" class="ghost" id="btn-link-key-page" data-i18n="key_sync_attach"></button>
+          </form>
+          <div id="key-sync-controls" hidden>
+            <button type="button" class="ghost" id="btn-check-key-page" data-i18n="key_sync_check"></button>
+            <button type="button" class="ghost" id="btn-unlink-key-page" data-i18n="key_sync_unlink"></button>
+          </div>
+          <p class="utility-note" id="key-sync-status" role="status"></p>
+        </div>
+      </details>
+
+      <details class="advanced">
+        <summary data-i18n="advanced"></summary>
+      <div class="sec" data-i18n="sec_protect"></div>
+      <div class="group">
+
+        <div class="row"><div class="t"><span id="label-ad-block" data-i18n="ad_block"></span><small data-i18n="ad_block_sub"></small></div><button type="button" role="switch" aria-checked="false" aria-labelledby="label-ad-block" class="sw" data-key="ad_block"></button></div>
+      </div>
+
+      <div class="sec" data-i18n="sec_split"></div>
+      <div class="group">
+        <div class="row"><div class="t" id="label-split" data-i18n="enable"></div><button type="button" role="switch" aria-checked="false" aria-labelledby="label-split" class="sw" data-key="split_enabled"></button></div>
+        <div class="row split-dep"><div class="t" data-i18n="mode"></div>
+          <span class="seg" data-key="split_mode"><button type="button" data-v="exclude" data-i18n="mode_exclude"></button><button type="button" data-v="include" data-i18n="mode_include"></button></span></div>
+        <button type="button" class="row click split-dep" id="row-domains"><span class="t"><span id="domains-title"></span><small id="domains-sub"></small></span><span class="chev">›</span></button>
+      </div>
+
+      <div class="sec" data-i18n="sec_bypass"></div>
+      <div class="group">
+        <button class="ghost small" id="use-obfuscation" data-i18n="use_obfuscation"></button>
+        <div class="row"><div class="t" data-i18n="method"></div>
+          <select class="sel" data-key="bypass_method" id="sel-method"></select></div>
+        <div class="row"><div class="t" data-i18n="sni"></div>
+          <input class="inl" data-key="sni" spellcheck="false" placeholder="github.com"></div>
+        <div class="row"><div class="t" data-i18n="strategy"></div>
+          <select class="sel" data-key="strategy" id="sel-strategy"></select></div>
+      </div>
+
+      <div class="group advanced-logs">
+        <button type="button" class="row click" id="row-logs"><span class="t" data-i18n="logs"></span><span class="chev">›</span></button>
+      </div>
+      </details>
+      <div class="ver" id="ver"></div>
+    </div>
+  </section>
+
+  <!-- ============ Split domains editor ============ -->
+  <section class="screen" id="scr-domains">
+    <div class="content">
+      <button class="back" id="btn-domains-back">‹ <span data-i18n="back"></span></button>
+      <h2 id="domains-h"></h2>
+      <p class="hint left" id="domains-hint"></p>
+      <textarea class="key tall" id="domains-input" spellcheck="false"></textarea>
+      <button class="big go" id="btn-domains-save" data-i18n="save"></button>
+      <button class="ghost small" id="btn-domains-reset" data-i18n="reset_default"></button>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav">
+    <button type="button" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span data-i18n="nav_home"></span></button>
+    <button type="button" data-go="servers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span data-i18n="nav_servers"></span></button>
+    <button type="button" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span data-i18n="nav_settings"></span></button>
+  </nav>
+</div>
+<script>if (location.port === '8766') document.write('<script src="http://localhost:8767/mock.js"><\/script>');</script>
+<script src="i18n.js"></script>
+<script src="key-page.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+diff --git a/src/fptn-client/fptn-client-cli.cpp b/src/fptn-client/fptn-client-cli.cpp
+index 5da9243..d8182ab 100644
+--- a/src/fptn-client/fptn-client-cli.cpp
++++ b/src/fptn-client/fptn-client-cli.cpp
+@@ -349,9 +349,8 @@ int main(int argc, char* argv[]) {
+           "Please check your connection and make sure no other VPN is active. "
+           "If the error persists, specify the gateway address in the FPTN "
+           "settings using your router's IP "
+-          "address with the \"--gateway-ip\" option. If the issue "
+-          "remains unresolved, please contact the developer via Telegram "
+-          "@fptn_chat.");
++          "address with the \"--gateway-ip\" option.");
++      std::cout << "PUSYA:ERROR\tgateway" << std::endl;
+       return EXIT_FAILURE;
+     }
+ 
+@@ -476,6 +475,7 @@ int main(int argc, char* argv[]) {
+         auto login_result = config.FindServerByLogin(10);
+         if (!login_result) {
+           SPDLOG_ERROR("All servers unavailable!");
++          std::cout << "PUSYA:ERROR\tunavailable" << std::endl;
+           return EXIT_FAILURE;
+         }
+         selected_server = login_result->server;
+@@ -483,11 +483,13 @@ int main(int argc, char* argv[]) {
+       }
+     } catch (const std::runtime_error& err) {
+       SPDLOG_ERROR("Config error: {}", err.what());
++      std::cout << "PUSYA:ERROR\ttoken" << std::endl;
+       return EXIT_FAILURE;
+     }
+     const auto server_ip = fptn::routing::ResolveDomain(selected_server.host);
+     if (server_ip.IsEmpty()) {
+       SPDLOG_ERROR("DNS resolve error: {}", selected_server.host);
++      std::cout << "PUSYA:ERROR\tdns" << std::endl;
+       return EXIT_FAILURE;
+     }
+ 
+@@ -548,6 +550,7 @@ int main(int argc, char* argv[]) {
+     if (!status) {
+       SPDLOG_ERROR("Login failed (code {}): {}", http_client->LatestErrorCode(),
+           http_client->LatestError());
++      std::cout << "PUSYA:ERROR\tlogin" << std::endl;
+       return EXIT_FAILURE;
+     }
+     const auto [dns_server_ipv4, dns_server_ipv6] = http_client->GetDns();
+@@ -615,6 +618,9 @@ int main(int argc, char* argv[]) {
+             .plugins = std::move(client_plugins)});
+ 
+     vpn_client.Start();
++    // PusyaVPN: machine-readable status line for the GUI.
++    std::cout << "PUSYA:CONNECTED\t" << selected_server.name << "\t"
++              << server_ip.ToString() << std::endl;
+ 
+     /* start event loop */
+     fptn::utils::WaitForSignal(vpn_client);
+diff --git a/src/fptn-client/utils/signal/main_loop.h b/src/fptn-client/utils/signal/main_loop.h
+index 15379cd..0cad3ce 100644
+--- a/src/fptn-client/utils/signal/main_loop.h
++++ b/src/fptn-client/utils/signal/main_loop.h
+@@ -6,6 +6,10 @@ Copyright (c) 2024-2026 Stas Skokov
+ Distributed under the MIT License (https://opensource.org/licenses/MIT)
+ =============================================================================*/
+ 
++#include <iostream>
++#include <string>
++#include <thread>
++
+ #include <boost/asio.hpp>
+ #include <boost/process.hpp>
+ 
+@@ -38,6 +42,20 @@ void WaitForSignal(fptn::vpn::VpnManager& vpn_client) {
+   };
+ 
+   signals.async_wait([&](auto, auto) { io_context.stop(); });
++#ifdef _WIN32
++  // PusyaVPN: the GUI controls this process through stdin.
++  // A "stop" line or a closed stdin (GUI exited) triggers a clean shutdown,
++  // so routes and DNS are always restored.
++  std::thread([&io_context]() {
++    std::string line;
++    while (std::getline(std::cin, line)) {
++      if (line.rfind("stop", 0) == 0) {
++        break;
++      }
++    }
++    boost::asio::post(io_context, [&io_context]() { io_context.stop(); });
++  }).detach();
++#endif
+   check_timer.expires_after(std::chrono::seconds(1));
+   check_timer.async_wait([&](const boost::system::error_code& ec) {
+     if (!ec) {
