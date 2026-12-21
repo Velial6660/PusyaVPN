@@ -4,9 +4,10 @@ use std::{
     cell::Cell,
     fs,
     path::{Path, PathBuf},
-    rc::Rc,
+    sync::{Arc, Mutex},
     time::Duration,
 };
+use tauri::{AppHandle, Manager};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 struct Size {
@@ -25,7 +26,7 @@ const DEFAULT: Size = Size {
 
 impl Size {
     fn valid(self) -> bool {
-        self.width >= MIN.width && self.height >= MIN.height
+        (MIN.width..=16384).contains(&self.width) && (MIN.height..=16384).contains(&self.height)
     }
 
     fn restore(path: &Path, area: Option<Size>) -> Self {
@@ -80,7 +81,15 @@ fn prepare(window: &ApplicationWindow, size: Size, hyprland: bool) {
     window.resize(size.width, size.height);
 }
 
-pub fn setup(window: &ApplicationWindow) {
+pub fn restore_config(config: &mut tauri::Config) {
+    if let Some(window) = config.app.windows.iter_mut().find(|w| w.label == "main") {
+        let size = Size::restore(&crate::settings::data_dir().join("window.json"), None);
+        window.width = size.width.into();
+        window.height = size.height.into();
+    }
+}
+
+pub fn setup(app: &AppHandle, window: &ApplicationWindow) {
     let path = crate::settings::data_dir().join("window.json");
     let display = window.display();
     let monitor = window
@@ -93,7 +102,8 @@ pub fn setup(window: &ApplicationWindow) {
         height: r.height(),
     });
     let initial = Size::restore(&path, area);
-    let state = Rc::new(WindowSize::new(path, initial));
+    let state = Arc::new(Mutex::new(WindowSize::new(path, initial)));
+    app.manage(state.clone());
     let hyprland = std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some();
     window.set_position(gtk::WindowPosition::Center);
     prepare(window, initial, hyprland);
@@ -112,84 +122,64 @@ pub fn setup(window: &ApplicationWindow) {
         });
     }
 
-    let resizing = state.clone();
-    window.connect_size_allocate(move |w, allocation| {
-        if w.is_mapped() {
-            resizing.changed(allocation.width(), allocation.height(), window_state(w));
-        }
-    });
     window.connect_hide(move |w| {
-        let size = state.hide(w.allocated_width(), w.allocated_height(), window_state(w));
+        let size = state.lock().unwrap().flush();
         prepare(w, size, hyprland);
     });
 }
 
-fn window_state(window: &ApplicationWindow) -> gdk::WindowState {
-    window
-        .window()
-        .map(|w| w.state())
-        .unwrap_or_else(gdk::WindowState::empty)
+pub fn remember(app: &AppHandle, width: i32, height: i32) {
+    if let Some(state) = app.try_state::<Arc<Mutex<WindowSize>>>() {
+        WindowSize::changed(state.inner(), Size { width, height });
+    }
 }
 
 struct WindowSize {
     path: PathBuf,
-    size: Cell<Size>,
-    pending: Cell<Option<glib::SourceId>>,
+    size: Size,
+    pending: Option<glib::SourceId>,
 }
 
 impl WindowSize {
-    fn new(path: PathBuf, initial: Size) -> Self {
+    fn new(path: PathBuf, size: Size) -> Self {
         Self {
             path,
-            size: Cell::new(initial),
-            pending: Cell::new(None),
+            size,
+            pending: None,
         }
     }
 
-    fn update(&self, width: i32, height: i32, flags: gdk::WindowState) -> bool {
-        let next = Size { width, height };
-        let blocked = gdk::WindowState::MAXIMIZED
-            | gdk::WindowState::FULLSCREEN
-            | gdk::WindowState::ICONIFIED;
-        if !next.valid() || flags.intersects(blocked) || next == self.size.get() {
-            return false;
+    fn changed(state: &Arc<Mutex<Self>>, next: Size) {
+        let mut current = state.lock().unwrap();
+        if !next.valid() || next == current.size {
+            return;
         }
-        self.size.set(next);
-        true
-    }
-
-    fn cancel(&self) {
-        if let Some(id) = self.pending.take() {
-            id.remove();
+        current.size = next;
+        if current.pending.is_none() {
+            let state = state.clone();
+            current.pending = Some(glib::timeout_add_once(
+                Duration::from_millis(250),
+                move || {
+                    let mut current = state.lock().unwrap();
+                    current.pending.take();
+                    current.save();
+                },
+            ));
         }
     }
 
     fn save(&self) {
-        if let Err(e) = self.size.get().save(&self.path) {
+        if let Err(e) = self.size.save(&self.path) {
             eprintln!("Saving window size: {e}");
         }
     }
 
-    fn changed(self: &Rc<Self>, width: i32, height: i32, flags: gdk::WindowState) {
-        if !self.update(width, height, flags) {
-            return;
+    fn flush(&mut self) -> Size {
+        if let Some(id) = self.pending.take() {
+            id.remove();
+            self.save();
         }
-        self.cancel();
-        let state = self.clone();
-        self.pending.set(Some(glib::timeout_add_local_once(
-            Duration::from_millis(350),
-            move || {
-                state.pending.take();
-                state.save();
-            },
-        )));
-    }
-
-    fn hide(&self, width: i32, height: i32, flags: gdk::WindowState) -> Size {
-        self.cancel();
-        self.update(width, height, flags);
-        self.save();
-        self.size.get()
+        self.size
     }
 }
 
@@ -231,43 +221,43 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("pusyavpn-hide-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         let path = dir.join("window.json");
-        let state = Rc::new(WindowSize::new(path.clone(), DEFAULT));
-        let flags = gdk::WindowState::TILED;
-        state.changed(290, 520, flags);
+        let state = Arc::new(Mutex::new(WindowSize::new(path.clone(), DEFAULT)));
+        let first = Size {
+            width: 290,
+            height: 520,
+        };
+        WindowSize::changed(&state, first);
         let context = glib::MainContext::default();
         let start = std::time::Instant::now();
         while !path.exists() && start.elapsed() < Duration::from_secs(2) {
             context.iteration(false);
             std::thread::sleep(Duration::from_millis(10));
         }
-        assert_eq!(
-            Size::restore(&path, None),
-            Size {
-                width: 290,
-                height: 520
-            }
-        );
-        state.changed(300, 540, flags);
-        state.changed(330, 580, flags);
+        assert_eq!(Size::restore(&path, None), first);
         let last = Size {
             width: 350,
             height: 610,
         };
-        assert_eq!(state.hide(350, 610, flags), last);
-        assert!(state.pending.take().is_none());
-        assert_eq!(Size::restore(&path, None), last);
-        assert_eq!(state.hide(1, 1, gdk::WindowState::empty()), last);
-        assert_eq!(state.hide(1920, 1080, gdk::WindowState::FULLSCREEN), last);
-        let reopened = WindowSize::new(path.clone(), Size::restore(&path, None));
-        assert_eq!(reopened.size.get(), last);
-        reopened.hide(400, 660, gdk::WindowState::empty());
-        assert_eq!(
-            Size::restore(&path, None),
+        WindowSize::changed(
+            &state,
             Size {
-                width: 400,
-                height: 660
-            }
+                width: 300,
+                height: 540,
+            },
         );
+        WindowSize::changed(&state, last);
+        WindowSize::changed(
+            &state,
+            Size {
+                width: 0,
+                height: 0,
+            },
+        );
+        let mut saved = state.lock().unwrap();
+        assert_eq!(saved.flush(), last);
+        assert!(saved.pending.is_none());
+        assert_eq!(saved.flush(), last);
+        assert_eq!(Size::restore(&path, None), last);
         fs::remove_dir_all(dir).unwrap();
     }
 }
