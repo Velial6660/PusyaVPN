@@ -1,8 +1,12 @@
 {
   "mainBinaryName": "pusyavpn",
   "bundle": {
-    "targets": ["appimage"],
-    "resources": { "resources/core/": null },
+    "targets": [
+      "appimage"
+    ],
+    "resources": {
+      "resources/core/": null
+    },
     "linux": {
       "appimage": {
         "files": {
@@ -11,5 +15,21 @@
         }
       }
     }
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "PusyaVPN",
+        "width": 320,
+        "height": 480,
+        "resizable": false,
+        "maximizable": false,
+        "decorations": false,
+        "center": true,
+        "visible": false,
+        "backgroundColor": "#12151b"
+      }
+    ]
   }
 }

@@ -176,3 +176,22 @@ button.row:focus-visible,.nav button:focus-visible{outline-offset:-3px}
 .ghost{margin-top:4px;background:none;border:0;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:4px 8px}
 .ghost.small{font-weight:400;color:var(--muted);margin-top:10px}
 .ghost:hover{text-decoration:underline}
+
+@media (max-height: 540px) {
+  .titlebar{height:32px}
+  .content{padding:2px 12px 10px}
+  .hero{margin-top:6px;padding:14px}
+  .big{margin-top:12px;height:44px}
+  .nav button{padding:6px 0 7px;gap:2px}
+  .card,.row{padding:9px 12px;gap:9px}
+  .row{min-height:44px}
+  .srv,.stats,.utility-card{margin-top:8px}
+  .stats .card{min-width:0}
+  .stats b{font-size:14px}
+  .sec{margin:12px 4px 6px}
+  .search,h2{margin-bottom:9px}
+  .welcome{padding-top:8px}
+  .welcome-language{margin-bottom:12px}
+  .key-tools{margin-top:12px}
+  .key-actions{gap:4px 12px}
+}

@@ -92,7 +92,6 @@ const I18N = {
     server_label: 'Сервер', next_server: 'При следующем подключении — {name}',
     auto: 'Автовыбор', auto_sub: 'Подключится к самому быстрому',
     servers: 'Серверы', search: 'Поиск', all_servers: 'Все серверы · {n}',
-    servers_hint: 'Список серверов берётся из ключа. Пинг обновляется автоматически.',
     no_answer: 'нет ответа', ms: 'мс',
     change_server_hint: 'Сервер сменится при следующем подключении',
 
@@ -223,7 +222,6 @@ const I18N = {
     server_label: 'Server', next_server: 'Next connection: {name}',
     auto: 'Auto', auto_sub: 'Connects to the fastest server',
     servers: 'Servers', search: 'Search', all_servers: 'All servers · {n}',
-    servers_hint: 'The server list comes from your key. Ping refreshes automatically.',
     no_answer: 'no response', ms: 'ms',
     change_server_hint: 'The server will change on the next connection',
 
