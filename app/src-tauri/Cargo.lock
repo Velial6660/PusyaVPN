@@ -2808,6 +2808,7 @@ version = "1.1.1"
 dependencies = [
  "base64 0.22.1",
  "brotli 8.0.4",
+ "gtk",
  "serde",
  "serde_json",
  "tauri",
