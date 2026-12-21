@@ -1,0 +1,28 @@
+name: Sync client changes
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/sync-client.yml]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: |
+          set -eu
+          echo "37596cf8da985a754ef8d4b461411fa4df8ec8b9e1131cb4a6b827068847a7e3  desktop.bundle" | sha256sum -c -
+          test "$(git rev-parse HEAD~2)" = 0cf3b1a707b96dc62ca4897c8767839be4e3c65f
+          git fetch ./desktop.bundle refs/heads/main
+          test "$(git rev-parse FETCH_HEAD)" = 299928d1a16fba1faceaa9a023447e14c6d87aa0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-commit --no-ff -X theirs FETCH_HEAD
+          git rm desktop.bundle
+          git diff --cached --exit-code --stat FETCH_HEAD -- app/design app/src-tauri/icons app/src-tauri/src/window_linux.rs app/src-tauri/src/tray.rs app/src-tauri/src/main.rs app/src/app.js packaging/arch ports/android/app/src/main
+          git commit -m 'Merge PusyaVPN icons and Linux window updates'
+          git push origin HEAD:refs/heads/main
