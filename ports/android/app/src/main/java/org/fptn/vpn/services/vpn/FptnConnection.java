@@ -130,7 +130,7 @@ public class FptnConnection extends Thread implements Splitter.Bridge {
     private PendingIntent configureVpnIntent;
 
     private volatile ParcelFileDescriptor vpnInterface;
-    private FileOutputStream outputStream;
+    private volatile FileOutputStream outputStream;
 
     private volatile boolean tunNeedsRecreate = false;
     private volatile boolean connectedOnce = false;
@@ -253,7 +253,7 @@ public class FptnConnection extends Thread implements Splitter.Bridge {
         }
     }
 
-    private void setupTun() throws UnknownHostException, PVNClientException {
+    private void setupTun() throws UnknownHostException, PVNClientException, InterruptedException {
         if (outputStream != null) {
             try { outputStream.close(); } catch (IOException ignored) {}
             outputStream = null;
@@ -271,6 +271,9 @@ public class FptnConnection extends Thread implements Splitter.Bridge {
 
         ParcelFileDescriptor previous;
         synchronized (service) {
+            if (currentThread.isInterrupted() || !service.isCurrentConnection(this)) {
+                throw new InterruptedException();
+            }
             previous = vpnInterface;
             vpnInterface = builder.establish();
         }
@@ -615,7 +618,7 @@ public class FptnConnection extends Thread implements Splitter.Bridge {
                 if (!NetworkUtils.isOnline(connectivityManager)) {
                     XLog.tag(TAG).i("[id=%d] No internet — suspending reconnect, entering WAITING_FOR_NETWORK", connectionId);
                     cancelReconnectTask();
-                    service.enterWaitingForNetwork(serverEntity.getId());
+                    service.waitForNetwork(this, serverEntity.getId());
                     return;
                 }
                 int currentCount = reconnectCount.incrementAndGet();
