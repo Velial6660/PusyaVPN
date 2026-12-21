@@ -353,7 +353,18 @@ fn open_key_bot() -> Result<(), String> {
 }
 
 #[tauri::command]
-fn hide_window(app: AppHandle) {
+fn remember_window_size(app: AppHandle, width: i32, height: i32) {
+    #[cfg(target_os = "linux")]
+    window_linux::remember(&app, width, height);
+    #[cfg(not(target_os = "linux"))]
+    let _ = (app, width, height);
+}
+
+#[tauri::command]
+fn hide_window(app: AppHandle, width: Option<i32>, height: Option<i32>) {
+    if let (Some(width), Some(height)) = (width, height) {
+        remember_window_size(app.clone(), width, height);
+    }
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.hide();
     }
@@ -381,6 +392,14 @@ fn main() {
         return;
     }
     let minimized = std::env::args().any(|a| a == "--minimized");
+
+    let context = tauri::generate_context!();
+    #[cfg(target_os = "linux")]
+    let context = {
+        let mut context = context;
+        window_linux::restore_config(context.config_mut());
+        context
+    };
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -413,7 +432,7 @@ fn main() {
 
             if let Some(w) = app.get_webview_window("main") {
                 #[cfg(target_os = "linux")]
-                window_linux::setup(&w.gtk_window()?);
+                window_linux::setup(&handle, &w.gtk_window()?);
                 if !minimized {
                     let _ = w.show();
                 }
@@ -449,8 +468,9 @@ fn main() {
             restore_internet,
             open_logs,
             open_key_bot,
+            remember_window_size,
             hide_window
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running PusyaVPN");
 }

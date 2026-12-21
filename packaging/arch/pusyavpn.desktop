@@ -2,6 +2,7 @@
 Type=Application
 Name=PusyaVPN
 Exec=pusyavpn
-Icon=pusyavpn
+Icon=/usr/share/icons/hicolor/128x128/apps/pusyavpn.png
+StartupWMClass=pusyavpn
 Terminal=false
 Categories=Network;

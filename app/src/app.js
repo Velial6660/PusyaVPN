@@ -71,8 +71,27 @@ function show(name) {
 }
 $$('#nav button').forEach(button => button.onclick = () => show(button.dataset.go));
 
-$('#btn-min').onclick = () => T && T.window.getCurrentWindow().minimize();
-$('#btn-close').onclick = () => invoke('hide_window');
+const linuxDesktop = navigator.platform.startsWith('Linux');
+const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
+
+if (linuxDesktop && T) {
+  let frame;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (!document.hidden && !document.fullscreenElement) {
+        invoke('remember_window_size', viewport()).catch(console.error);
+      }
+    });
+  });
+}
+
+function hideToTray() {
+  return invoke('hide_window', linuxDesktop ? viewport() : {});
+}
+
+$('#btn-min').onclick = linuxDesktop ? hideToTray : () => T && T.window.getCurrentWindow().minimize();
+$('#btn-close').onclick = hideToTray;
 
 /* ------------------------------------------------------------- welcome */
 function showWelcome(cancellable, add = false) {
