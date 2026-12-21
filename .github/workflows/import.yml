@@ -1,0 +1,26 @@
+name: Import PusyaVPN sources
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/import.yml]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -eu
+          echo "3c091447aab8936827f579edf4d2d931d82ecc279c6c5ad9a063f43cbd5ae254  PusyaVPN.bundle" | sha256sum -c -
+          git fetch ./PusyaVPN.bundle refs/heads/main
+          test "$(git rev-parse FETCH_HEAD)" = 2b349ef297e72ffe62cb66202036e25e20a8395f
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git read-tree --reset -u FETCH_HEAD
+          git restore --source=HEAD --staged --worktree .github/workflows/import.yml
+          commit=$(git commit-tree "$(git write-tree)" -p HEAD -p FETCH_HEAD -m 'Import Windows, Linux and Android sources')
+          git push origin "$commit:refs/heads/main"
