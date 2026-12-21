@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/application_background"
+    android:fitsSystemWindows="true"
     android:fillViewport="true">
 
 <LinearLayout
@@ -11,30 +12,38 @@
     android:layout_height="match_parent"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="20dp">
 
-    <ImageView
-        android:layout_width="160dp"
-        android:layout_height="160dp"
-        android:src="@drawable/icon_account_circle_100" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/pusya_welcome"
+        android:textSize="24sp" />
 
     <TextView
         android:id="@+id/fptn_login_html_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="16dp"
         android:autoLink="none"
         android:clickable="true"
         android:linksClickable="true"
-        android:padding="8dp"
-        android:text="html"
-        android:textColor="@color/white"
+        android:textColorLink="@color/secondary"
+        android:textColor="@color/gray"
         android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/pusya_key"
+        android:textColor="@color/gray" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="16dp"
+        android:layout_height="88dp"
+        android:layout_marginTop="6dp"
         android:background="@drawable/round_back_white10_20"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -52,7 +61,7 @@
             android:maxHeight="150dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:textColor="@color/black"
+            android:textColor="@color/white"
             android:textColorHint="@color/hint"
             android:textSize="16sp" />
 
@@ -64,7 +73,7 @@
             android:contentDescription="@string/paste_button"
             android:padding="10dp"
             android:src="@drawable/ic_content_paste_24"
-            app:tint="@color/primary" />
+            app:tint="@color/secondary" />
 
         <ImageView
             android:id="@+id/fptn_clear_icon"
@@ -74,7 +83,7 @@
             android:contentDescription="@string/clear_button"
             android:padding="10dp"
             android:src="@drawable/ic_baseline_close_24"
-            app:tint="@color/primary" />
+            app:tint="@color/secondary" />
 
     </LinearLayout>
 
@@ -82,7 +91,7 @@
         android:id="@+id/fptn_login_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="16dp"
         android:background="@drawable/round_back_secondary_100"
         android:padding="8dp"
         android:text="@string/login_button"

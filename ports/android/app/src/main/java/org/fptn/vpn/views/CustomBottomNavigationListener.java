@@ -83,15 +83,16 @@ public class CustomBottomNavigationListener implements NavigationBarView.OnItemS
             context.startActivity(intent);
 
             return true;
-        } else if (itemId == R.id.menuShare) {
-            createShareDialog();
+        } else if (itemId == R.id.menuServers) {
+            context.startActivity(new Intent(context, HomeActivity.class)
+                    .putExtra(HomeActivity.SHOW_SERVERS, true));
 
             return false;
         }
         return false;
     }
 
-    private void createShareDialog() {
+    public void createShareDialog() {
         Bitmap qrBitmap = generateQRCode(context.getString(R.string.play_market_link), 500, 500);
         View dialogView = LayoutInflater.from(context).inflate(R.layout.share_dialog, null);
 

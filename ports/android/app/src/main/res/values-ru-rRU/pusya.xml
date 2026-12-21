@@ -1,0 +1,14 @@
+<resources>
+    <string name="pusya_connect">Подключиться</string>
+    <string name="pusya_servers">Серверы</string>
+    <string name="pusya_search">Поиск</string>
+    <string name="pusya_server">Сервер</string>
+    <string name="pusya_download">↓ Загрузка</string>
+    <string name="pusya_upload">↑ Отдача</string>
+    <string name="pusya_session">Сеанс</string>
+    <string name="pusya_welcome">Добавьте ключ доступа</string>
+    <string name="pusya_key">Ключ доступа</string>
+    <string name="pusya_empty">Серверы не найдены</string>
+    <string name="pusya_off">Не подключено</string>
+    <string name="pusya_on">VPN подключён</string>
+</resources>

@@ -73,7 +73,7 @@ public class HomeActivityViewModel extends AndroidViewModel {
     @Getter
     private final MutableLiveData<String> errorTextLiveData = new MutableLiveData<>("");
     @Getter
-    private final MutableLiveData<String> statusTextLiveData = new MutableLiveData<>(getApplication().getString(R.string.disconnected));
+    private final MutableLiveData<String> statusTextLiveData = new MutableLiveData<>(getApplication().getString(R.string.pusya_off));
     @Getter
     private final MutableLiveData<List<ServerEntity>> serverDtoListLiveData = new MutableLiveData<>(List.of());
     @Getter
@@ -114,7 +114,7 @@ public class HomeActivityViewModel extends AndroidViewModel {
                         String reason = fptnServiceState.getDisconnectReason();
                         String label = (reason != null && !reason.isEmpty())
                                 ? reason
-                                : getApplication().getString(R.string.disconnected);
+                                : getApplication().getString(R.string.pusya_off);
                         statusTextLiveData.postValue(label);
                         resetErrorMessage();
                         refreshServerListFromDB();
@@ -124,7 +124,7 @@ public class HomeActivityViewModel extends AndroidViewModel {
                     case CONNECTING ->
                             statusTextLiveData.postValue(getApplication().getString(R.string.connecting));
                     case CONNECTED ->
-                            statusTextLiveData.postValue(getApplication().getString(R.string.connected));
+                            statusTextLiveData.postValue(getApplication().getString(R.string.pusya_on));
                     case BLOCKED ->
                             statusTextLiveData.postValue(getApplication().getString(R.string.kill_switch_blocked));
                     case RECONNECTING -> {} // text comes from exception below

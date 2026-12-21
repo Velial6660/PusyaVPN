@@ -48,7 +48,11 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.constraintlayout.widget.ConstraintLayout;
+import android.widget.EditText;
+import android.widget.ListView;
+import androidx.activity.OnBackPressedCallback;
+import java.util.ArrayList;
+import java.util.Locale;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.Lifecycle;
@@ -103,7 +107,16 @@ public class HomeActivity extends AppCompatActivity {
     private View permissionWarningFrame;
     private TrafficSpeedChart trafficSpeedChart;
     private View trafficChartDivider;
-    private int trafficFrameMinHeight;
+    public static final String SHOW_SERVERS = "show_servers";
+    private final ServerEntityAdapter filteredServers = new ServerEntityAdapter(R.layout.home_list_recycler_server_item);
+    private EditText serverSearch;
+    private ListView serverList;
+    private final OnBackPressedCallback serversBack = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            bottomNavigationView.setSelectedItemId(R.id.menuHome);
+        }
+    };
 
     private CustomSpinner spinnerServers;
 
@@ -182,13 +195,12 @@ public class HomeActivity extends AppCompatActivity {
 
         startStopButton = findViewById(R.id.home_do_connect_button);
         startStopButton.setOnClickListener(this::onClickToStartStop);
-        adjustButtonVerticalBias();
+        setupServers();
 
         /*View containers to hide*/
         homeTrafficFrame = findViewById(R.id.home_traffic_frame);
         trafficSpeedChart = findViewById(R.id.home_traffic_chart);
         trafficChartDivider = findViewById(R.id.home_traffic_chart_divider);
-        trafficFrameMinHeight = ((ConstraintLayout.LayoutParams) homeTrafficFrame.getLayoutParams()).matchConstraintMinHeight;
         applyTrafficChartVisibility();
         connectionTimeFrame = findViewById(R.id.home_connection_timer_frame);
         serverInfoFrame = findViewById(R.id.home_server_info_frame);
@@ -197,7 +209,7 @@ public class HomeActivity extends AppCompatActivity {
         viewModel.getServerDtoListLiveData().observe(this, serverEntities -> {
             ((ServerEntityAdapter) spinnerServers.getAdapter()).setServerEntityList(serverEntities);
 
-            spinnerServers.performClosedEvent(); // FIX SPINNER BACKGROUND
+            refreshServers();
         });
 
         View settingsMenuItem = findViewById(R.id.menuSettings);
@@ -228,7 +240,18 @@ public class HomeActivity extends AppCompatActivity {
 
             boolean activeState = fptnServiceState.getConnectionState().isActiveState();
             startStopButton.setChecked(activeState);
-            spinnerServers.setEnabled(!activeState);
+            int dot = switch (fptnServiceState.getConnectionState()) {
+                case CONNECTED -> R.color.secondary;
+                case DISCONNECTED -> R.color.gray;
+                case BLOCKED -> R.color.danger;
+                default -> R.color.yellow;
+            };
+            findViewById(R.id.status_dot).setBackgroundTintList(getColorStateList(dot));
+            findViewById(R.id.server_card).setEnabled(!activeState);
+            bottomNavigationView.getMenu().findItem(R.id.menuServers).setEnabled(!activeState);
+            if (activeState && serversBack.isEnabled()) {
+                bottomNavigationView.setSelectedItemId(R.id.menuHome);
+            }
             settingsMenuItem.setEnabled(!activeState);
 
             // we can't show Snackbar from viewModel
@@ -284,19 +307,29 @@ public class HomeActivity extends AppCompatActivity {
 
         bottomNavigationView = findViewById(R.id.bottomNavBar);
         bottomNavigationView.setSelectedItemId(R.id.menuHome);
-        bottomNavigationView.setOnItemSelectedListener(new CustomBottomNavigationListener(this, R.id.menuHome));
+        CustomBottomNavigationListener navigation = new CustomBottomNavigationListener(this, R.id.menuHome);
+        findViewById(R.id.share).setOnClickListener(v -> navigation.createShareDialog());
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.menuSettings) {
+                return navigation.onNavigationItemSelected(item);
+            }
+            boolean servers = item.getItemId() == R.id.menuServers;
+            findViewById(R.id.home_page).setVisibility(servers ? View.GONE : View.VISIBLE);
+            findViewById(R.id.server_page).setVisibility(servers ? View.VISIBLE : View.GONE);
+            serversBack.setEnabled(servers);
+            if (servers) {
+                refreshServers();
+            } else {
+                serverSearch.clearFocus();
+                var controller = ViewCompat.getWindowInsetsController(serverSearch);
+                if (controller != null) controller.hide(WindowInsetsCompat.Type.ime());
+            }
+            return true;
+        });
 
         permissionWarningFrame = findViewById(R.id.home_permission_warning_frame);
         // Re-entry point: tapping the warning re-opens the checklist (without forcing a connect).
         permissionWarningFrame.setOnClickListener(v -> showBackgroundSetupDialog(false));
-        final int warningBasePadding = permissionWarningFrame.getPaddingTop();
-        ViewCompat.setOnApplyWindowInsetsListener(permissionWarningFrame, (v, insets) -> {
-            int statusBarTop = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-            v.setPadding(v.getPaddingLeft(), warningBasePadding + statusBarTop,
-                    v.getPaddingRight(), v.getPaddingBottom());
-            return insets;
-        });
-
         // hide
         disconnectedStateUiItems();
 
@@ -367,13 +400,48 @@ public class HomeActivity extends AppCompatActivity {
         connectFailedHelpDialog.show();
     }
 
-    private void adjustButtonVerticalBias() {
-        int screenHeightDp = (int) (getResources().getDisplayMetrics().heightPixels
-                / getResources().getDisplayMetrics().density);
-        float bias = screenHeightDp < 600 ? 0.10f : screenHeightDp < 700 ? 0.15f : 0.25f;
-        ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) startStopButton.getLayoutParams();
-        params.verticalBias = bias;
-        startStopButton.setLayoutParams(params);
+    private void setupServers() {
+        serverList = findViewById(R.id.server_list);
+        serverSearch = findViewById(R.id.server_search);
+        serverList.setEmptyView(findViewById(R.id.servers_empty));
+        serverList.setAdapter(filteredServers);
+        getOnBackPressedDispatcher().addCallback(this, serversBack);
+        spinnerServers.setEnabled(false);
+        spinnerServers.setClickable(false);
+        findViewById(R.id.server_card).setOnClickListener(v ->
+                bottomNavigationView.setSelectedItemId(R.id.menuServers));
+        serverSearch.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable s) { refreshServers(); }
+        });
+        serverList.setOnItemClickListener((parent, view, position, id) -> {
+            for (int i = 0; i < spinnerServers.getCount(); i++) {
+                if (spinnerServers.getItemIdAtPosition(i) == id) {
+                    spinnerServers.setSelection(i);
+                    bottomNavigationView.setSelectedItemId(R.id.menuHome);
+                    serverSearch.setText("");
+                    return;
+                }
+            }
+        });
+    }
+
+    private void refreshServers() {
+        if (!serversBack.isEnabled()) return;
+        String query = serverSearch.getText().toString().trim().toLowerCase(Locale.ROOT);
+        List<ServerEntity> matches = new ArrayList<>();
+        int selected = -1;
+        for (int i = 0; i < spinnerServers.getCount(); i++) {
+            ServerEntity server = (ServerEntity) spinnerServers.getItemAtPosition(i);
+            if (query.isEmpty() || String.valueOf(server.getName()).toLowerCase(Locale.ROOT).contains(query)) {
+                if (spinnerServers.getSelectedItemPosition() == i) selected = matches.size();
+                matches.add(server);
+            }
+        }
+        filteredServers.setServerEntityList(matches);
+        serverList.clearChoices();
+        if (selected >= 0) serverList.setItemChecked(selected, true);
     }
 
     private void updateSpinnerSelection() {
@@ -418,7 +486,9 @@ public class HomeActivity extends AppCompatActivity {
         XLog.tag(TAG).d("Activity resumed");
 
         if (!isFinishing() && !isDestroyed()) {
-            bottomNavigationView.setSelectedItemId(R.id.menuHome);
+            boolean servers = serversBack.isEnabled() || getIntent().getBooleanExtra(SHOW_SERVERS, false);
+            getIntent().removeExtra(SHOW_SERVERS);
+            bottomNavigationView.setSelectedItemId(servers ? R.id.menuServers : R.id.menuHome);
         }
 
         // Returned from a system settings screen — refresh the checklist marks.
@@ -447,13 +517,6 @@ public class HomeActivity extends AppCompatActivity {
         boolean showChart = SharedPrefUtils.getShowTrafficChart(this);
         trafficSpeedChart.setVisibility(showChart ? View.VISIBLE : View.GONE);
         trafficChartDivider.setVisibility(showChart ? View.VISIBLE : View.GONE);
-
-        ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) homeTrafficFrame.getLayoutParams();
-        params.height = showChart ? ConstraintLayout.LayoutParams.MATCH_CONSTRAINT : ConstraintLayout.LayoutParams.WRAP_CONTENT;
-        params.verticalBias = showChart ? 0.5f : 0f;
-        // The XML min height (140dp) keeps padding the card even in wrap mode — drop it with the chart.
-        params.matchConstraintMinHeight = showChart ? trafficFrameMinHeight : 0;
-        homeTrafficFrame.setLayoutParams(params);
     }
 
     private void disconnectedStateUiItems() {
@@ -463,7 +526,7 @@ public class HomeActivity extends AppCompatActivity {
         ViewUtils.hideView(permissionWarningFrame);
         if (trafficSpeedChart != null) trafficSpeedChart.reset();
 
-        ViewUtils.showView(spinnerServers);
+        ViewUtils.showView(findViewById(R.id.server_card));
 
         if (getLifecycle().getCurrentState() == Lifecycle.State.RESUMED) {
             viewModel.startCheckingPing();
@@ -479,7 +542,7 @@ public class HomeActivity extends AppCompatActivity {
 
         updatePermissionWarning();
 
-        ViewUtils.hideView(spinnerServers);
+        ViewUtils.hideView(findViewById(R.id.server_card));
     }
 
     private void updatePermissionWarning() {

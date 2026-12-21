@@ -1,0 +1,14 @@
+<resources>
+    <string name="pusya_connect">Connect</string>
+    <string name="pusya_servers">Servers</string>
+    <string name="pusya_search">Search</string>
+    <string name="pusya_server">Server</string>
+    <string name="pusya_download">↓ Download</string>
+    <string name="pusya_upload">↑ Upload</string>
+    <string name="pusya_session">Session</string>
+    <string name="pusya_welcome">Add your access key</string>
+    <string name="pusya_key">Access key</string>
+    <string name="pusya_empty">No matching servers</string>
+    <string name="pusya_off">Not connected</string>
+    <string name="pusya_on">VPN connected</string>
+</resources>

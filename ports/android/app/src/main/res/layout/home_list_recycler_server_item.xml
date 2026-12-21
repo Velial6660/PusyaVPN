@@ -3,10 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingLeft="20dp"
-    android:paddingTop="3dp"
-    android:paddingRight="20dp"
-    android:paddingBottom="3dp">
+    android:background="@drawable/server_selection"
+    android:paddingLeft="14dp"
+    android:paddingTop="9dp"
+    android:paddingRight="14dp"
+    android:paddingBottom="9dp">
 
     <ImageView
         android:id="@+id/iv_country"
@@ -16,7 +17,7 @@
         android:layout_alignParentTop="true"
         android:importantForAccessibility="no"
         app:srcCompat="@drawable/ic_logo"
-        app:tint="@color/primary" />
+        app:tint="@color/secondary" />
 
     <TextView
         android:id="@+id/tv_country_flag_emoji"
@@ -37,7 +38,6 @@
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
         android:layout_marginStart="38dp"
-        android:layout_toEndOf="@id/iv_country"
         android:orientation="horizontal">
 
         <!-- Имя сервера -->
@@ -50,8 +50,9 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/primary"
-            android:textSize="16sp"
+            android:textColor="@color/white"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="15sp"
             tools:text="United Kingdom" />
 
         <!-- Значок цензуры -->
@@ -64,7 +65,7 @@
             android:importantForAccessibility="no"
             android:visibility="gone"
             app:srcCompat="@drawable/ic_logo"
-            app:tint="@color/primary" />
+            app:tint="@color/secondary" />
     </LinearLayout>
 
     <!-- Вторая строка: маленький значок доступности и пинг (прижаты к флагу) -->
@@ -75,7 +76,6 @@
         android:layout_below="@id/top_row"
         android:layout_marginStart="44dp"
         android:layout_marginTop="0dp"
-        android:layout_toEndOf="@id/iv_country"
         android:gravity="start"
         android:orientation="horizontal">
 
@@ -96,7 +96,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAlignment="viewEnd"
-            android:textColor="@color/primary"
+            android:textColor="@color/secondary"
             android:textSize="12sp"
             android:visibility="gone"
             tools:text="9999ms"

@@ -53,11 +53,11 @@ public class TrafficSpeedChart extends View {
         paddingPx = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 6, context.getResources().getDisplayMetrics());
 
-        downloadLinePaint.setColor(0xFF4FC87A);
+        downloadLinePaint.setColor(0xFF2EC4A6);
         downloadLinePaint.setStyle(Paint.Style.STROKE);
         downloadLinePaint.setStrokeWidth(2f);
 
-        downloadFillPaint.setColor(0x334FC87A);
+        downloadFillPaint.setColor(0x332EC4A6);
         downloadFillPaint.setStyle(Paint.Style.FILL);
 
         uploadLinePaint.setColor(0xFF7AADFF);
