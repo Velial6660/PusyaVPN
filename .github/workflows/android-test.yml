@@ -1,0 +1,44 @@
+name: Android test
+on:
+  push:
+    paths: [.github/workflows/android-test.yml]
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - working-directory: ports/android
+        env:
+          RELEASE_VERSION: '1.0.0.2'
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://github.com/fptn-project/FptnClient-Android/releases/download/1.3.28.0/fptn-android-1.3.28.0-all-platforms-universal.apk -o /tmp/fptn.apk
+          echo "a7e51f50313cde6e419061abfa83dbe7c3f83fdf49bcdcf7e714bec725cc65a0  /tmp/fptn.apk" | sha256sum -c -
+          unzip -q /tmp/fptn.apk 'lib/*/libfptn_native_lib.so' -d /tmp/native
+          sed -i 's/applicationIdSuffix = ".debug"/applicationIdSuffix = ".preview"/' app/build.gradle.kts
+          sed -i 's/>PusyaVPN<\//>PusyaVPN Test<\//' app/src/main/res/values/strings.xml
+          bash gradlew --no-daemon -PprebuiltNativeDir=/tmp/native/lib :app:assembleFossDebug :app:testFossDebugUnitTest
+          apk=app/build/outputs/apk/foss/debug/app-foss-universal-debug.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify "$apk"
+          "$tools/aapt" dump badging "$apk" | grep "^package: name='app.pusyavpn.client.preview'"
+          cp "$apk" PusyaVPN_Android_1.0.0.2-test.apk
+          sha256sum PusyaVPN_Android_1.0.0.2-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PusyaVPN-Android-1.0.0.2
+          path: ports/android/PusyaVPN_Android_1.0.0.2-test.apk
+          if-no-files-found: error
+          retention-days: 7
