@@ -20,8 +20,6 @@ jobs:
           java-version: '17'
           cache: gradle
       - working-directory: ports/android
-        env:
-          RELEASE_VERSION: '1.0.1'
         run: |
           set -eu
           curl -fsSL --retry 3 https://github.com/fptn-project/FptnClient-Android/releases/download/1.3.28.0/fptn-android-1.3.28.0-all-platforms-universal.apk -o /tmp/fptn.apk
@@ -32,7 +30,7 @@ jobs:
           apk=app/build/outputs/apk/foss/debug/app-foss-universal-debug.apk
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/apksigner" verify "$apk"
-          "$tools/aapt" dump badging "$apk" | grep "^package: name='app.pusyavpn.client.preview101' versionCode='1001000' versionName='1.0.1'"
+          "$tools/aapt" dump badging "$apk" | grep -F "package: name='app.pusyavpn.client.preview101' versionCode='1001000' versionName='1.0.1'"
           cp "$apk" PusyaVPN_Android_1.0.1-test.apk
           sha256sum PusyaVPN_Android_1.0.1-test.apk
       - uses: actions/upload-artifact@v6
