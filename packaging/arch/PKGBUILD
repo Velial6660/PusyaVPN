@@ -8,5 +8,5 @@ depends=(webkit2gtk-4.1 gtk3 libayatana-appindicator libsecret polkit python nft
 options=(!strip !debug)
 
 package() {
-    cp -a "$startdir/root/." "$pkgdir/"
+    cp -R --preserve=mode "$startdir/root/." "$pkgdir/"
 }

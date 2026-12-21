@@ -43,7 +43,7 @@ h.CORE = str(h.STATE / 'fake')
 sys.exit(h.run(sys.argv[2:]))"""
             for stop in (b"stop\n", b""):
                 with subprocess.Popen([sys.executable, "-c", code, tmp, *ARGS],
-                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+                                      cwd=Path(__file__).parent, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
                     proc.stdin.write(b"test-key\n")
                     proc.stdin.flush()
                     self.assertEqual(proc.stdout.readline(), b"ready\n")
