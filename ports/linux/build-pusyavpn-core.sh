@@ -10,7 +10,11 @@ build_dir="$(cd -- "$build_dir" && pwd)"
 
 cd "$source_dir"
 conan profile path default >/dev/null 2>&1 || conan profile detect
-FPTN_VERSION=0.4.6 conan install "$source_dir" --output-folder="$build_dir" --build=missing \
+conan_args=()
+if [[ ${PUSYAVPN_OFFLINE:-0} == 1 ]]; then
+  conan_args+=(--no-remote)
+fi
+FPTN_VERSION=0.4.6 conan install "$source_dir" "${conan_args[@]}" --output-folder="$build_dir" --build=missing \
   -s build_type=Release -s compiler.cppstd=17
 
 cmake -S "$source_dir" -B "$build_dir" \

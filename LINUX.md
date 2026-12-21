@@ -4,13 +4,15 @@
 
 ## Сборка
 
-Нужны Rust и Cargo, GCC с поддержкой C++17, CMake, Conan 2, Node.js и npm, Python 3.10+, pkg-config, GTK 3, WebKitGTK 4.1 и Ayatana AppIndicator. Первая сборка скачивает зависимости.
+Нужны Rust и Cargo, GCC с поддержкой C++17, CMake, Conan 2, Node.js, Python 3.10+, pkg-config, GTK 3, WebKitGTK 4.1 и Ayatana AppIndicator, а также libunistring. Для AppImage дополнительно нужен npm. Первая сборка скачивает зависимости.
 
 ```sh
 ./build-linux.sh
 ```
 
 По умолчанию собираются оба формата для x86_64. Команда `./build-linux.sh arch` собирает пакет через makepkg, а `./build-linux.sh appimage` собирает AppImage через Tauri. Результаты находятся в `dist/`. Для запуска нужны polkit с графическим агентом, libsecret с secret-tool, nftables, iproute2, curl, xdg-utils и поддержка TUN.
+
+Когда зависимости уже есть в кэше, для повторной сборки пакета без обращения к Conan Center и crates.io используйте `PUSYAVPN_OFFLINE=1 ./build-linux.sh arch`.
 
 ### Ryoku и Arch Linux
 
