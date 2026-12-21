@@ -1,0 +1,15 @@
+{
+  "mainBinaryName": "pusyavpn",
+  "bundle": {
+    "targets": ["appimage"],
+    "resources": { "resources/core/": null },
+    "linux": {
+      "appimage": {
+        "files": {
+          "/usr/lib/pusyavpn/fptn-client-cli": "../../ports/linux/build-pusyavpn/src/fptn-client/fptn-client-cli",
+          "/usr/lib/pusyavpn/helper": "../../ports/linux/pusya_helper.py"
+        }
+      }
+    }
+  }
+}
