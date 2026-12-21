@@ -26,6 +26,7 @@ if (isGmsBuild) {
 }
 
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
+val previewBuild = providers.gradleProperty("preview").isPresent
 val prebuiltNativeDir = providers.gradleProperty("prebuiltNativeDir").orNull
 
 android {
@@ -69,7 +70,7 @@ android {
         val versionBuild: Int by rootProject.extra
         versionCode =
             1000 * (1000 * versionMajor + 100 * versionMinor + versionPatch) + versionBuild
-        versionName = "$versionMajor.$versionMinor.$versionPatch.$versionBuild"
+        versionName = "$versionMajor.$versionMinor.$versionPatch"
 
         minSdk = rootProject.extra.get("minSdkVersion") as Int
         targetSdk = rootProject.extra.get("targetSdkVersion") as Int
@@ -106,8 +107,9 @@ android {
             )
         }
         debug {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            applicationIdSuffix = if (previewBuild) {
+                ".preview" + listOf("versionMajor", "versionMinor", "versionPatch").joinToString("") { rootProject.extra[it].toString() }
+            } else ".debug"
             isMinifyEnabled = false
             isDebuggable = true
             manifestPlaceholders["appName"] = "PusyaVPN debug"

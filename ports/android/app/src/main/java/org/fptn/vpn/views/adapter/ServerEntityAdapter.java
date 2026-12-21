@@ -113,7 +113,7 @@ public class ServerEntityAdapter extends BaseAdapter {
                 topRowParams.addRule(RelativeLayout.CENTER_VERTICAL, RelativeLayout.TRUE);
                 topRowParams.addRule(RelativeLayout.ALIGN_PARENT_TOP, 0);
 
-                int marginStartInPx = (int) (4 * parent.getContext().getResources().getDisplayMetrics().density);
+                int marginStartInPx = (int) (38 * parent.getContext().getResources().getDisplayMetrics().density);
                 topRowParams.setMarginStart(marginStartInPx);
                 topRow.setLayoutParams(topRowParams);
 
@@ -169,12 +169,12 @@ public class ServerEntityAdapter extends BaseAdapter {
                 long ping = server.getPingMs();
                 if (ping > 0) {
                     pingView.setVisibility(VISIBLE);
-                    pingView.setText(ping + "ms");
+                    pingView.setText(ping + " ms");
                     pingEmoji.setVisibility(VISIBLE);
                     pingEmoji.setText(getPingEmoji(ping));
                 } else if (ping < 0) {
                     pingView.setVisibility(VISIBLE);
-                    pingView.setText("---  ---  ---");
+                    pingView.setText("—");
                     pingEmoji.setVisibility(GONE);
                 } else {
                     pingView.setVisibility(GONE);

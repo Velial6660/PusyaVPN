@@ -1,9 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:state_checked="false"
-        android:drawable="@drawable/toggle_button_off" />
-    <item
-        android:state_checked="true"
-        android:drawable="@drawable/toggle_button_on" />
+    <item android:state_checked="true" android:drawable="@drawable/stop_button" />
+    <item android:drawable="@drawable/round_back_secondary_100" />
 </selector>
