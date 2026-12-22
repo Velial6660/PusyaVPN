@@ -107,7 +107,9 @@ public class AppInfoListAdapter extends RecyclerView.Adapter<AppInfoListAdapter.
         }
 
         holder.checkBox.setEnabled(true);
-        holder.checkBox.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.white));
+        android.util.TypedValue text = new android.util.TypedValue();
+        holder.itemView.getContext().getTheme().resolveAttribute(R.attr.pvText, text, true);
+        holder.checkBox.setTextColor(text.data);
 
         if (perAppVpnMode == PerAppVpnMode.ONLY_ALLOWED) {
             holder.checkBox.setChecked(app.isAllowed());

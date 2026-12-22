@@ -52,7 +52,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 
 import lombok.Getter;
 
-public class UpdateTokenActivity extends AppCompatActivity {
+public class UpdateTokenActivity extends org.fptn.vpn.views.PusyaActivity {
     private static final String TAG = UpdateTokenActivity.class.getSimpleName();
 
     @Getter

@@ -49,7 +49,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import org.fptn.vpn.R;
 import org.fptn.vpn.views.home.HomeActivity;
 
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends org.fptn.vpn.views.PusyaActivity {
     private static final String TAG = LoginActivity.class.getSimpleName();
 
     private LoginActivityViewModel viewModel;

@@ -63,7 +63,7 @@ public class CustomBottomNavigationListener implements NavigationBarView.OnItemS
         if (itemId == R.id.menuSettings && !(context instanceof SettingsActivity)) {
             context.startActivity(new Intent(context, SettingsActivity.class));
         } else if (itemId == R.id.menuHome && !(context instanceof HomeActivity)) {
-            context.startActivity(new Intent(context, HomeActivity.class));
+            context.startActivity(new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
         }
     }
 
@@ -74,7 +74,7 @@ public class CustomBottomNavigationListener implements NavigationBarView.OnItemS
             return true;
         }
         if (itemId == R.id.menuHome) {
-            Intent intent = new Intent(context, HomeActivity.class);
+            Intent intent = new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             context.startActivity(intent);
 
             return true;
@@ -84,7 +84,7 @@ public class CustomBottomNavigationListener implements NavigationBarView.OnItemS
 
             return true;
         } else if (itemId == R.id.menuServers) {
-            context.startActivity(new Intent(context, HomeActivity.class)
+            context.startActivity(new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     .putExtra(HomeActivity.SHOW_SERVERS, true));
 
             return false;

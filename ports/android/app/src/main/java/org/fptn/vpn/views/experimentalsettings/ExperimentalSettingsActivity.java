@@ -64,13 +64,12 @@ import org.fptn.vpn.utils.SharedPrefUtils;
 import org.fptn.vpn.utils.ViewUtils;
 import org.fptn.vpn.views.CustomBottomNavigationListener;
 
-public class ExperimentalSettingsActivity extends AppCompatActivity {
+public class ExperimentalSettingsActivity extends org.fptn.vpn.views.PusyaActivity {
     private final String TAG = this.getClass().getSimpleName();
 
     private static final int[] ATTEMPTS_COUNT_VALUES = {5, 15, 35, Integer.MAX_VALUE};
     private static final int[] FALLBACK_THRESHOLD_VALUES = {3, 6, 10, 15};
 
-    private SwitchCompat killSwitchSwitch;
     private SwitchCompat customDnsSwitch;
     private EditText customDnsInput;
 
@@ -106,19 +105,6 @@ public class ExperimentalSettingsActivity extends AppCompatActivity {
         CustomBottomNavigationListener bottomNavigationListener = new CustomBottomNavigationListener(this, R.id.menuSettings);
         bottomNavigationView.setOnItemSelectedListener(bottomNavigationListener);
         bottomNavigationView.setOnItemReselectedListener(bottomNavigationListener);
-
-        killSwitchSwitch = findViewById(R.id.kill_switch_switch);
-        killSwitchSwitch.setChecked(SharedPrefUtils.getKillSwitchEnabled(this));
-        killSwitchSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            SharedPrefUtils.saveKillSwitchEnabled(this, isChecked);
-            if (!isChecked && FptnTileService.getServiceStateMutableLiveData().getValue() == ConnectionState.BLOCKED) {
-                FptnService.startToDisconnect(this);
-            }
-        });
-
-        TextView systemKillSwitchLink = findViewById(R.id.kill_switch_system_button);
-        systemKillSwitchLink.setPaintFlags(systemKillSwitchLink.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
-        systemKillSwitchLink.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_VPN_SETTINGS)));
 
         customDnsSwitch = findViewById(R.id.custom_dns_switch);
         customDnsInput = findViewById(R.id.custom_dns_input);
@@ -316,7 +302,10 @@ public class ExperimentalSettingsActivity extends AppCompatActivity {
     }
 
     private void resetToDefault() {
-        killSwitchSwitch.setChecked(false);
+        SharedPrefUtils.saveKillSwitchEnabled(this, false);
+        if (FptnTileService.getServiceStateMutableLiveData().getValue() == ConnectionState.BLOCKED) {
+            FptnService.startToDisconnect(this);
+        }
         customDnsSwitch.setChecked(false);
         customDnsInput.setText("");
         showSpeedInNotificationSwitch.setChecked(false);

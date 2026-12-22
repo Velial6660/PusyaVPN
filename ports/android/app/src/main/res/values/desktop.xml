@@ -1,0 +1,160 @@
+<resources>
+    <attr name="pvBg" format="color" />
+    <attr name="pvSurface" format="color" />
+    <attr name="pvRaised" format="color" />
+    <attr name="pvLine" format="color" />
+    <attr name="pvText" format="color" />
+    <attr name="pvMuted" format="color" />
+    <attr name="pvHint" format="color" />
+    <attr name="pvAccent" format="color" />
+    <attr name="pvOnAccent" format="color" />
+    <attr name="pvWarn" format="color" />
+    <attr name="pvDanger" format="color" />
+    <attr name="pvBackdrop" format="reference|color" />
+    <style name="PusyaDark" parent="Base.Theme.FptnClient">
+        <item name="pvBg">#12151b</item>
+        <item name="pvSurface">#1a1e26</item>
+        <item name="pvRaised">#232835</item>
+        <item name="pvLine">#2a3040</item>
+        <item name="pvText">#eef1f6</item>
+        <item name="pvMuted">#8b93a6</item>
+        <item name="pvHint">#8290a5</item>
+        <item name="pvAccent">#2ec4a6</item>
+        <item name="pvOnAccent">#06221c</item>
+        <item name="pvWarn">#f2b84b</item>
+        <item name="pvDanger">#ef6461</item>
+        <item name="pvBackdrop">?attr/pvBg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="PusyaLight" parent="Base.Theme.FptnClient">
+        <item name="pvBg">#edf3f8</item>
+        <item name="pvSurface">#ffffff</item>
+        <item name="pvRaised">#e1eaf3</item>
+        <item name="pvLine">#c8d5e1</item>
+        <item name="pvText">#172636</item>
+        <item name="pvMuted">#4c6176</item>
+        <item name="pvHint">#5f7387</item>
+        <item name="pvAccent">#0b6a61</item>
+        <item name="pvOnAccent">#ffffff</item>
+        <item name="pvWarn">#87550a</item>
+        <item name="pvDanger">#a22f47</item>
+        <item name="pvBackdrop">?attr/pvBg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="PusyaGradient" parent="Base.Theme.FptnClient">
+        <item name="pvBg">#080609</item>
+        <item name="pvSurface">#190f18</item>
+        <item name="pvRaised">#2b1826</item>
+        <item name="pvLine">#4b293e</item>
+        <item name="pvText">#fff0f8</item>
+        <item name="pvMuted">#d2adc3</item>
+        <item name="pvHint">#be95ad</item>
+        <item name="pvAccent">#ff9bce</item>
+        <item name="pvOnAccent">#300e23</item>
+        <item name="pvWarn">#f2b84b</item>
+        <item name="pvDanger">#ef6461</item>
+        <item name="pvBackdrop">@drawable/pv_gradient</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="PusyaPink" parent="Base.Theme.FptnClient">
+        <item name="pvBg">#f9e8ef</item>
+        <item name="pvSurface">#fff7fa</item>
+        <item name="pvRaised">#f1dbe5</item>
+        <item name="pvLine">#dbc0cf</item>
+        <item name="pvText">#3c2332</item>
+        <item name="pvMuted">#6d475b</item>
+        <item name="pvHint">#7c5069</item>
+        <item name="pvAccent">#95265f</item>
+        <item name="pvOnAccent">#ffffff</item>
+        <item name="pvWarn">#855106</item>
+        <item name="pvDanger">#a52a49</item>
+        <item name="pvBackdrop">?attr/pvBg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="PusyaMono" parent="Base.Theme.FptnClient">
+        <item name="pvBg">#080808</item>
+        <item name="pvSurface">#181818</item>
+        <item name="pvRaised">#282828</item>
+        <item name="pvLine">#4b4b4b</item>
+        <item name="pvText">#ffffff</item>
+        <item name="pvMuted">#d2d2d2</item>
+        <item name="pvHint">#a8a8a8</item>
+        <item name="pvAccent">#ededed</item>
+        <item name="pvOnAccent">#060606</item>
+        <item name="pvWarn">#c5c5c5</item>
+        <item name="pvDanger">#ededed</item>
+        <item name="pvBackdrop">?attr/pvBg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="PreferenceGroup">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/round_settings_back_white10_20</item>
+        <item name="android:clipToOutline">true</item>
+    </style>
+    <style name="DetailLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/pvMuted</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+    <style name="SectionLabel" parent="DetailLabel">
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:layout_marginBottom">7dp</item>
+        <item name="android:paddingHorizontal">3dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="ScreenTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?attr/pvText</item>
+    </style>
+    <style name="PreferenceDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginHorizontal">14dp</item>
+        <item name="android:background">?attr/pvLine</item>
+    </style>
+    <style name="PreferenceToggle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?attr/pvText</item>
+    </style>
+    <style name="PreferenceRow" parent="PreferenceToggle">
+        <item name="android:drawableEnd">@drawable/pv_chevron</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="ChoiceLabel" parent="PreferenceToggle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="ChoiceValue" parent="PreferenceRow">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textColor">?attr/pvAccent</item>
+        <item name="android:focusable">false</item>
+    </style>
+    <style name="SyncAction" parent="PusyaButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">?attr/pvAccent</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+</resources>

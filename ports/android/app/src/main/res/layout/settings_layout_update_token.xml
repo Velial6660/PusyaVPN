@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:background="@drawable/application_background"
+    android:background="?attr/pvBackdrop"
     android:textSize="16sp">
 
     <ScrollView
@@ -29,12 +29,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="30dp"
-                android:src="@drawable/ic_logo" />
+
         </LinearLayout>
 
         <LinearLayout
@@ -59,7 +54,7 @@
                 android:linksClickable="true"
                 android:padding="8dp"
                 android:text="html"
-                android:textColor="@color/white"
+                android:textColor="?attr/pvText"
                 android:textSize="16sp" />
 
             <LinearLayout
@@ -83,8 +78,8 @@
                     android:maxHeight="150dp"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
-                    android:textColor="@color/white"
-                    android:textColorHint="@color/hint"
+                    android:textColor="?attr/pvText"
+                    android:textColorHint="?attr/pvHint"
                     android:textIsSelectable="true"
                     android:textSize="16sp" />
 
@@ -96,7 +91,7 @@
                     android:contentDescription="@string/paste_button"
                     android:padding="10dp"
                     android:src="@drawable/ic_content_paste_24"
-                    app:tint="@color/secondary" />
+                    app:tint="?attr/pvAccent" />
 
                 <ImageView
                     android:id="@+id/fptn_clear_icon"
@@ -106,7 +101,7 @@
                     android:contentDescription="@string/clear_button"
                     android:padding="10dp"
                     android:src="@drawable/ic_baseline_close_24"
-                    app:tint="@color/secondary" />
+                    app:tint="?attr/pvAccent" />
 
             </LinearLayout>
 
@@ -128,7 +123,7 @@
                     android:padding="8dp"
                     android:text="@string/cancel_button"
                     android:textAllCaps="false"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/pvOnAccent"
                     android:textSize="16sp" />
 
                 <Button
@@ -142,7 +137,7 @@
                     android:padding="8dp"
                     android:text="@string/save_button"
                     android:textAllCaps="false"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/pvOnAccent"
                     android:textSize="16sp" />
             </LinearLayout>
 
@@ -157,7 +152,7 @@
             android:layout_marginEnd="18dp"
             android:layout_marginBottom="20dp"
             android:text=""
-            android:textColor="@color/yellow" />
+            android:textColor="?attr/pvWarn" />
 
     </LinearLayout>
 
@@ -165,7 +160,7 @@
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavBar"
-        android:background="@color/primary"
+        android:background="?attr/pvBg"
         app:elevation="0dp"
         app:itemIconTint="@color/nav_color"
         app:itemTextColor="@color/nav_color"

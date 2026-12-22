@@ -11,4 +11,38 @@
     <string name="pusya_empty">Серверы не найдены</string>
     <string name="pusya_off">Не подключено</string>
     <string name="pusya_on">VPN подключён</string>
+    <string name="appearance">Оформление</string>
+    <string name="theme_label">Тема</string>
+    <string name="language_label">Язык</string>
+    <string name="device_label">Системный</string>
+    <string name="sync_title">Автообновление ключа</string>
+    <string name="sync_hint">Вставьте персональную ссылку из бота. Проверка при запуске и раз в час, пока приложение работает.</string>
+    <string name="sync_link">Персональная ссылка</string>
+    <string name="sync_attach">Привязать</string>
+    <string name="sync_check">Проверить</string>
+    <string name="sync_unlink">Отвязать</string>
+    <string name="sync_busy">Проверяем…</string>
+    <string name="sync_deferred">Новый ключ найден. Он будет применён после отключения VPN.</string>
+    <string name="sync_error">Проверьте ссылку, аккаунт и подключение. Текущий ключ сохранён.</string>
+    <string name="sync_current">Ссылка привязана. Ключ актуален.</string>
+    <string name="sync_updated">Ключ доступа обновлён</string>
+    <string name="sync_detached">Ссылка отвязана</string>
+    <string name="sync_enabled">Ссылка привязана</string>
+    <string name="next_server">При следующем подключении · %1$s</string>
+    <string name="vpn_on_hint">Выбор сервера и параметры туннеля применятся при следующем подключении.</string>
+    <string name="protection_label">Защита</string>
+    <string name="more_label">Дополнительно</string>
+    <string name="access_section">Доступ</string>
+    <string name="system_label">Система</string>
+    <string name="split_label">Раздельное туннелирование</string>
+    <string name="bypass_label">Метод подключения</string>
+    <string name="start_connect">Подключаться при запуске</string>
+    <string name="wait_off">Отключите VPN для изменения данных аккаунта</string>
+    <string-array name="theme_names">
+        <item>Тёмная</item>
+        <item>Светлая</item>
+        <item>Градиент</item>
+        <item>Розовая</item>
+        <item>Монохромная</item>
+    </string-array>
 </resources>

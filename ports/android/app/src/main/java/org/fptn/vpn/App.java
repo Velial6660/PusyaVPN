@@ -47,6 +47,7 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         initXLog();
+        org.fptn.vpn.utils.token.KeySync.start(this);
         registerOrientationController();
     }
 

@@ -108,7 +108,7 @@ android {
         }
         debug {
             applicationIdSuffix = if (previewBuild) {
-                ".preview" + listOf("versionMajor", "versionMinor", "versionPatch").joinToString("") { rootProject.extra[it].toString() }
+                ".preview" + listOf("versionMajor", "versionMinor", "versionPatch").joinToString("") { rootProject.extra[it].toString() } + "b"
             } else ".debug"
             isMinifyEnabled = false
             isDebuggable = true

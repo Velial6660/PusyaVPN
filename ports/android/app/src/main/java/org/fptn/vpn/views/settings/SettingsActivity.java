@@ -42,6 +42,13 @@ import com.elvishew.xlog.XLog;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import org.fptn.vpn.R;
+import org.fptn.vpn.enums.ConnectionState;
+import org.fptn.vpn.services.tile.FptnTileService;
+import org.fptn.vpn.services.vpn.FptnService;
+import org.fptn.vpn.utils.token.KeySync;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
+import android.widget.EditText;
 import org.fptn.vpn.utils.PermissionsUtils;
 import org.fptn.vpn.utils.SharedPrefUtils;
 import org.fptn.vpn.views.CustomBottomNavigationListener;
@@ -53,7 +60,7 @@ import org.fptn.vpn.views.bypassmethod.BypassMethodsActivity;
 import org.fptn.vpn.views.perappvpn.PerAppVpnModeActivity;
 import org.fptn.vpn.views.updatetoken.UpdateTokenActivity;
 
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends org.fptn.vpn.views.PusyaActivity {
     private final String TAG = this.getClass().getSimpleName();
 
     private SettingsViewModel viewModel;
@@ -94,10 +101,8 @@ public class SettingsActivity extends AppCompatActivity {
         about.setText(Html.fromHtml(getString(R.string.info_message_html), Html.FROM_HTML_MODE_LEGACY));
         about.setMovementMethod(LinkMovementMethod.getInstance());
 
-        // token's info
-        TextView tokenInfo = findViewById(R.id.settings_token_info_html);
-        tokenInfo.setText(Html.fromHtml(getString(R.string.settings_token_info_html), Html.FROM_HTML_MODE_LEGACY));
-        tokenInfo.setMovementMethod(LinkMovementMethod.getInstance());
+        setupPreferences();
+        setupSync();
 
         // Permission settings
         permissionBatteryOptimizationButton = findViewById(R.id.permission_battery_optimization_button);
@@ -105,21 +110,6 @@ public class SettingsActivity extends AppCompatActivity {
 
         permissionBackgroundDataTransferButton = findViewById(R.id.permission_background_data_transfer_button);
         permissionBackgroundDataTransferButton.setOnClickListener(view -> requestBackgroundDataTransferPermission());
-
-        // Our sponsors
-        TextView textView = findViewById(R.id.sponsors_list);
-        textView.setText(Html.fromHtml(getString(R.string.sponsors_usernames)));
-
-        TextView headerView = findViewById(R.id.sponsors_header);
-        String sponsorsTitle = getString(R.string.sponsors_text);
-        headerView.setText(sponsorsTitle + "  ▼");
-
-        View sponsorsRow = findViewById(R.id.sponsors_row);
-        sponsorsRow.setOnClickListener(v -> {
-            boolean willShow = textView.getVisibility() != View.VISIBLE;
-            textView.setVisibility(willShow ? View.VISIBLE : View.GONE);
-            headerView.setText(willShow ? sponsorsTitle + "  ▲" : sponsorsTitle + "  ▼");
-        });
 
         // Set on click listeners
         View updateTokenLayout = findViewById(R.id.update_token_layout);
@@ -162,8 +152,93 @@ public class SettingsActivity extends AppCompatActivity {
 
         bottomNavigationView.setSelectedItemId(R.id.menuSettings);
 
+        ((SwitchCompat) findViewById(R.id.kill_switch_switch)).setChecked(SharedPrefUtils.getKillSwitchEnabled(this));
         setPermissionButtonState(PermissionsUtils.checkBatteryOptimizations(this), permissionBatteryOptimizationButton);
         setPermissionButtonState(PermissionsUtils.checkBackgroundDataTransferRestrictions(this), permissionBackgroundDataTransferButton);
+    }
+
+    private void setupPreferences() {
+        TextView theme = findViewById(R.id.theme_value);
+        String[] themes = getResources().getStringArray(R.array.theme_names);
+        int selected = appearance().getInt("theme", 0);
+        theme.setText(themes[selected]);
+        ((View) theme.getParent()).setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.theme_label)
+                .setSingleChoiceItems(themes, selected, (dialog, which) -> {
+                    dialog.dismiss();
+                    appearance().edit().putInt("theme", which).apply();
+                    if (which != selected) recreate();
+                }).show());
+
+        TextView language = findViewById(R.id.language_value);
+        String[] labels = {getString(R.string.device_label), "Русский", "English", "فارسی"};
+        String[] tags = {"", "ru-RU", "en", "fa-IR"};
+        String locale = AppCompatDelegate.getApplicationLocales().toLanguageTags();
+        int choice = Math.max(0, java.util.Arrays.asList(tags).indexOf(locale));
+        language.setText(labels[choice]);
+        ((View) language.getParent()).setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.language_label)
+                .setSingleChoiceItems(labels, choice, (dialog, which) -> {
+                    dialog.dismiss();
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[which]));
+                }).show());
+
+        SwitchCompat launch = findViewById(R.id.connect_launch);
+        launch.setChecked(appearance().getBoolean("launch", false));
+        launch.setOnCheckedChangeListener((v, enabled) -> appearance().edit().putBoolean("launch", enabled).apply());
+        SwitchCompat kill = findViewById(R.id.kill_switch_switch);
+        kill.setChecked(SharedPrefUtils.getKillSwitchEnabled(this));
+        kill.setOnCheckedChangeListener((v, enabled) -> {
+            SharedPrefUtils.saveKillSwitchEnabled(this, enabled);
+            if (!enabled && FptnTileService.getServiceStateMutableLiveData().getValue() == ConnectionState.BLOCKED) {
+                FptnService.startToDisconnect(this);
+            }
+        });
+        findViewById(R.id.kill_switch_system_button).setOnClickListener(v ->
+                startActivity(new Intent(Settings.ACTION_VPN_SETTINGS)));
+        FptnTileService.getServiceStateMutableLiveData().observe(this, state -> {
+            boolean active = state != null && state.isActiveState();
+            findViewById(R.id.active_hint).setVisibility(active ? View.VISIBLE : View.GONE);
+            for (int id : new int[]{R.id.update_token_layout, R.id.logout_layout}) {
+                findViewById(id).setAlpha(active ? 0.55f : 1f);
+            }
+        });
+    }
+
+    private boolean accountLocked() {
+        ConnectionState state = FptnTileService.getServiceStateMutableLiveData().getValue();
+        if (state == null || !state.isActiveState()) return false;
+        android.widget.Toast.makeText(this, R.string.wait_off, android.widget.Toast.LENGTH_SHORT).show();
+        return true;
+    }
+
+    private void setupSync() {
+        View panel = findViewById(R.id.sync_panel);
+        findViewById(R.id.sync_expand).setOnClickListener(v ->
+                panel.setVisibility(panel.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        EditText input = findViewById(R.id.sync_input);
+        TextView run = findViewById(R.id.sync_run);
+        TextView message = findViewById(R.id.sync_status);
+        View remove = findViewById(R.id.sync_remove);
+        run.setOnClickListener(v -> {
+            String link = KeySync.linked(this) ? null : input.getText().toString();
+            input.setText("");
+            KeySync.check(this, link);
+        });
+        remove.setOnClickListener(v -> KeySync.unlink(this));
+        androidx.lifecycle.Observer<Integer> render = result -> {
+            boolean linked = KeySync.linked(this);
+            boolean busy = result != null && result == R.string.sync_busy;
+            input.setVisibility(linked ? View.GONE : View.VISIBLE);
+            run.setText(linked ? R.string.sync_check : R.string.sync_attach);
+            remove.setVisibility(linked ? View.VISIBLE : View.GONE);
+            run.setEnabled(!busy);
+            remove.setEnabled(!busy);
+            if (result != null) message.setText(result);
+            else if (linked) message.setText(R.string.sync_enabled);
+        };
+        render.onChanged(KeySync.status.getValue());
+        KeySync.status.observe(this, render);
     }
 
     private void setPermissionButtonState(boolean isGranted, SwitchCompat switchView) {
@@ -219,11 +294,13 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public void onLogout(View v) {
+        if (accountLocked()) return;
         AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_logout_title)
                 .setMessage(R.string.dialog_logout_message)
                 .setPositiveButton(R.string.yes, (dialog, which) -> {
                     dialog.dismiss();
+                    KeySync.unlink(this);
                     viewModel.deleteAllServers();
                     // goto Login activity
                     Intent intent = new Intent(SettingsActivity.this, SplashActivity.class);
@@ -234,7 +311,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public void onUpdateToken(View v) {
-        // Goto update token
+        if (accountLocked()) return;
         Intent intent = new Intent(SettingsActivity.this, UpdateTokenActivity.class);
         startActivity(intent);
     }

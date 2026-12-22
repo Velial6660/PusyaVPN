@@ -11,4 +11,38 @@
     <string name="pusya_empty">No matching servers</string>
     <string name="pusya_off">Not connected</string>
     <string name="pusya_on">VPN connected</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_label">Theme</string>
+    <string name="language_label">Language</string>
+    <string name="device_label">System default</string>
+    <string name="sync_title">Automatic key updates</string>
+    <string name="sync_hint">Paste the personal link from the bot. Checked at startup and hourly while the app runs.</string>
+    <string name="sync_link">Personal link</string>
+    <string name="sync_attach">Link</string>
+    <string name="sync_check">Check now</string>
+    <string name="sync_unlink">Unlink</string>
+    <string name="sync_busy">Checking…</string>
+    <string name="sync_deferred">New key available. It will be applied after disconnecting.</string>
+    <string name="sync_error">Check the link, account and connection. The current key was kept.</string>
+    <string name="sync_current">Linked. The current key is up to date.</string>
+    <string name="sync_updated">Access key updated</string>
+    <string name="sync_detached">Link removed</string>
+    <string name="sync_enabled">Personal link connected</string>
+    <string name="next_server">Next connection · %1$s</string>
+    <string name="vpn_on_hint">Server selection and tunnel settings apply on the next connection.</string>
+    <string name="protection_label">Protection</string>
+    <string name="more_label">Advanced</string>
+    <string name="access_section">Access</string>
+    <string name="system_label">System</string>
+    <string name="split_label">Split tunneling</string>
+    <string name="bypass_label">Connection method</string>
+    <string name="start_connect">Connect on launch</string>
+    <string name="wait_off">Disconnect VPN to change account data</string>
+    <string-array name="theme_names">
+        <item>Dark</item>
+        <item>Light</item>
+        <item>Gradient</item>
+        <item>Pink</item>
+        <item>Monochrome</item>
+    </string-array>
 </resources>
