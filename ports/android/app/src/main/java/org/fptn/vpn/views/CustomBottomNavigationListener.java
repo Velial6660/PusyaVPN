@@ -61,9 +61,9 @@ public class CustomBottomNavigationListener implements NavigationBarView.OnItemS
         // so a tap on it lands here instead of onNavigationItemSelected
         int itemId = item.getItemId();
         if (itemId == R.id.menuSettings && !(context instanceof SettingsActivity)) {
-            context.startActivity(new Intent(context, SettingsActivity.class));
+            context.startActivity(new Intent(context, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
         } else if (itemId == R.id.menuHome && !(context instanceof HomeActivity)) {
-            context.startActivity(new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            context.startActivity(new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION));
         }
     }
 
@@ -74,17 +74,17 @@ public class CustomBottomNavigationListener implements NavigationBarView.OnItemS
             return true;
         }
         if (itemId == R.id.menuHome) {
-            Intent intent = new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            Intent intent = new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION);
             context.startActivity(intent);
 
             return true;
         } else if (itemId == R.id.menuSettings) {
-            Intent intent = new Intent(context, SettingsActivity.class);
+            Intent intent = new Intent(context, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
             context.startActivity(intent);
 
             return true;
         } else if (itemId == R.id.menuServers) {
-            context.startActivity(new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            context.startActivity(new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION)
                     .putExtra(HomeActivity.SHOW_SERVERS, true));
 
             return false;
