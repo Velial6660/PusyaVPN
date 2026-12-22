@@ -79,7 +79,7 @@ import org.fptn.vpn.vpnclient.exception.PVNClientException;
 import java.util.List;
 import java.util.Optional;
 
-public class BypassMethodsActivity extends AppCompatActivity {
+public class BypassMethodsActivity extends org.fptn.vpn.views.PusyaActivity {
     private final String TAG = this.getClass().getSimpleName();
 
     private View sniLayout;

@@ -41,7 +41,7 @@ import org.fptn.vpn.views.home.HomeActivity;
 import org.fptn.vpn.views.login.LoginActivity;
 
 @SuppressLint("CustomSplashScreen")
-public class SplashActivity extends AppCompatActivity {
+public class SplashActivity extends org.fptn.vpn.views.PusyaActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -61,7 +61,8 @@ public class SplashActivity extends AppCompatActivity {
                     if (SniCheckerService.getStaticServiceState().getValue() == SniCheckerServiceState.ACTIVE) {
                         intent = new Intent(SplashActivity.this, BypassMethodsActivity.class);
                     } else {
-                        intent = new Intent(SplashActivity.this, HomeActivity.class);
+                        intent = new Intent(SplashActivity.this, HomeActivity.class)
+                                .putExtra("launch_connect", appearance().getBoolean("launch", false));
                     }
                 } else {
                     intent = new Intent(SplashActivity.this, LoginActivity.class);

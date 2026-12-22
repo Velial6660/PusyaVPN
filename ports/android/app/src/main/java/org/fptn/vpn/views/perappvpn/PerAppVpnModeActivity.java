@@ -54,7 +54,7 @@ import org.fptn.vpn.utils.SharedPrefUtils;
 import org.fptn.vpn.utils.ViewUtils;
 import org.fptn.vpn.views.CustomBottomNavigationListener;
 
-public class PerAppVpnModeActivity extends AppCompatActivity {
+public class PerAppVpnModeActivity extends org.fptn.vpn.views.PusyaActivity {
     private final String TAG = this.getClass().getSimpleName();
 
     private PerAppVpnModeViewModel viewModel;

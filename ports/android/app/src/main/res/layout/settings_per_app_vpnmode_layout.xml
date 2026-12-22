@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:background="@drawable/application_background">
+    android:background="?attr/pvBackdrop">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -39,7 +39,7 @@
                 android:paddingTop="10dp"
                 android:text="@string/per_app_vpn_settings_title"
                 android:textAlignment="center"
-                android:textColor="@color/white"
+                android:textColor="?attr/pvText"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -51,7 +51,7 @@
                 android:layout_marginTop="12dp"
                 android:layout_marginEnd="18dp"
                 android:text="@string/settings_per_app_russian_notice"
-                android:textColor="@color/gray"
+                android:textColor="?attr/pvMuted"
                 android:textSize="12sp"
                 android:visibility="gone" />
 
@@ -72,7 +72,7 @@
                     android:layout_marginBottom="4dp"
                     android:paddingStart="4dp"
                     android:text="@string/split_tunnel_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -90,7 +90,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/split_tunnel_enable"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textSize="14sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -136,7 +136,7 @@
                         android:layout_centerVertical="true"
                         android:layout_toEndOf="@id/per_app_vpn_method_image_view"
                         android:text="@string/per_app_vpn_mode_title"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </RelativeLayout>
@@ -171,7 +171,7 @@
                             android:layout_marginStart="30dp"
                             android:layout_marginTop="0dp"
                             android:text="@string/only_allowed_radio_button_label_additional_info"
-                            android:textColor="@color/gray"
+                            android:textColor="?attr/pvMuted"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -196,7 +196,7 @@
                             android:layout_marginStart="30dp"
                             android:layout_marginTop="0dp"
                             android:text="@string/disallowed_apps_radio_button_label_additional_info"
-                            android:textColor="@color/gray"
+                            android:textColor="?attr/pvMuted"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </RadioGroup>
@@ -239,8 +239,8 @@
                         android:hint="@string/search_apps_hint"
                         android:inputType="text"
                         android:maxLines="1"
-                        android:textColor="@color/white"
-                        android:textColorHint="@color/gray"
+                        android:textColor="?attr/pvText"
+                        android:textColorHint="?attr/pvMuted"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -260,7 +260,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/show_system_apps_label"
-                        android:textColor="@color/gray"
+                        android:textColor="?attr/pvMuted"
                         android:textSize="12sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -287,7 +287,7 @@
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavBar"
-        android:background="@color/primary"
+        android:background="?attr/pvBg"
         app:elevation="0dp"
         app:itemIconTint="@color/nav_color"
         app:itemTextColor="@color/nav_color"

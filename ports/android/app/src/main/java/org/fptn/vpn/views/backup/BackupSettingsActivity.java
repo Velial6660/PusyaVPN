@@ -51,7 +51,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-public class BackupSettingsActivity extends AppCompatActivity {
+public class BackupSettingsActivity extends org.fptn.vpn.views.PusyaActivity {
     private final String TAG = this.getClass().getSimpleName();
 
     private ActivityResultLauncher<Intent> createFileLauncher;

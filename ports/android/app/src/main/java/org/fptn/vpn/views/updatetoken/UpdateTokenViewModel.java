@@ -55,7 +55,10 @@ public class UpdateTokenViewModel extends AndroidViewModel {
     public ListenableFuture<Void> parseAndSaveToken(String token) throws PVNClientException {
         List<ServerEntity> serverEntities = TokenUtils.parseToken(token);
         return MoreExecutors.listeningDecorator(executorService).submit(() -> {
-            appDatabase.serverDAO().deleteAndInsert(serverEntities);
+            synchronized (org.fptn.vpn.utils.token.KeySync.class) {
+                appDatabase.serverDAO().deleteAndInsert(serverEntities);
+                org.fptn.vpn.utils.token.KeySync.unlink(getApplication());
+            }
             SharedPrefUtils.saveTokenUpdatedDate(getApplication(), System.currentTimeMillis());
             return null;
         });

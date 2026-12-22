@@ -1,15 +1,31 @@
 <resources>
     <style name="Base.Theme.FptnClient" parent="@style/Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">@color/primary</item>
-        <item name="android:statusBarColor">@color/primary</item>
-        <item name="android:navigationBarColor">@color/primary</item>
-        <item name="android:colorBackground">@color/primary</item>
-        <item name="android:textColorPrimary">@color/white</item>
-        <item name="android:textColorSecondary">@color/gray</item>
-        <item name="android:textColorLink">@color/secondary</item>
-        <item name="colorPrimary">@color/surface</item>
-        <item name="colorAccent">@color/secondary</item>
-        <item name="colorControlActivated">@color/secondary</item>
+        <item name="pvBg">#12151b</item>
+        <item name="pvSurface">#1a1e26</item>
+        <item name="pvRaised">#232835</item>
+        <item name="pvLine">#2a3040</item>
+        <item name="pvText">#eef1f6</item>
+        <item name="pvMuted">#8b93a6</item>
+        <item name="pvHint">#8290a5</item>
+        <item name="pvAccent">#2ec4a6</item>
+        <item name="pvOnAccent">#06221c</item>
+        <item name="pvWarn">#f2b84b</item>
+        <item name="pvDanger">#ef6461</item>
+        <item name="pvBackdrop">?attr/pvBg</item>
+        <item name="android:windowBackground">?attr/pvBg</item>
+        <item name="android:textColorHint">?attr/pvHint</item>
+        <item name="colorControlNormal">?attr/pvMuted</item>
+        <item name="android:colorControlActivated">?attr/pvAccent</item>
+        <item name="android:colorControlNormal">?attr/pvMuted</item>
+        <item name="android:statusBarColor">?attr/pvBg</item>
+        <item name="android:navigationBarColor">?attr/pvBg</item>
+        <item name="android:colorBackground">?attr/pvBg</item>
+        <item name="android:textColorPrimary">?attr/pvText</item>
+        <item name="android:textColorSecondary">?attr/pvMuted</item>
+        <item name="android:textColorLink">?attr/pvAccent</item>
+        <item name="colorPrimary">?attr/pvSurface</item>
+        <item name="colorAccent">?attr/pvAccent</item>
+        <item name="colorControlActivated">?attr/pvAccent</item>
         <item name="android:buttonStyle">@style/PusyaButton</item>
         <item name="buttonStyle">@style/PusyaButton</item>
     </style>

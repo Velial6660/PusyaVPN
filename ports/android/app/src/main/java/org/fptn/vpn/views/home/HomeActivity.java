@@ -62,6 +62,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.elvishew.xlog.XLog;
 
 import org.fptn.vpn.R;
+import org.fptn.vpn.utils.token.KeySync;
 import org.fptn.vpn.database.entity.ServerEntity;
 import org.fptn.vpn.enums.ConnectionState;
 import org.fptn.vpn.services.vpn.FptnServiceState;
@@ -86,7 +87,7 @@ import java.util.Optional;
 
 import lombok.Getter;
 
-public class HomeActivity extends AppCompatActivity {
+public class HomeActivity extends org.fptn.vpn.views.PusyaActivity {
     private static final String TAG = HomeActivity.class.getSimpleName();
 
     @Getter
@@ -209,12 +210,26 @@ public class HomeActivity extends AppCompatActivity {
         viewModel.getServerDtoListLiveData().observe(this, serverEntities -> {
             ((ServerEntityAdapter) spinnerServers.getAdapter()).setServerEntityList(serverEntities);
 
+            updateSpinnerSelection();
             refreshServers();
+            showNextServer();
+            if (serverEntities.size() > 1 && getIntent().getBooleanExtra("launch_connect", false)) {
+                getIntent().removeExtra("launch_connect");
+                startStopButton.post(() -> {
+                    if (getLifecycle().getCurrentState() == Lifecycle.State.RESUMED
+                            && FptnTileService.getServiceStateMutableLiveData().getValue() == ConnectionState.DISCONNECTED
+                            && !startStopButton.isChecked()) startStopButton.performClick();
+                });
+            }
         });
 
-        View settingsMenuItem = findViewById(R.id.menuSettings);
+        KeySync.changed.observe(this, revision -> viewModel.refreshServerListFromDB());
         viewModel.getServiceStateMutableLiveData().observe(this, fptnServiceState -> {
-            // we can't change UI from viewModel
+            View content = findViewById(R.id.home_content);
+            if (content.isShown() && content.isLaidOut()) {
+                android.transition.TransitionManager.beginDelayedTransition((android.view.ViewGroup) content,
+                        new android.transition.AutoTransition().setDuration(125));
+            }
             switch (fptnServiceState.getConnectionState()) {
                 case CONNECTED:
                     connectedStateUiItems();
@@ -241,18 +256,14 @@ public class HomeActivity extends AppCompatActivity {
             boolean activeState = fptnServiceState.getConnectionState().isActiveState();
             startStopButton.setChecked(activeState);
             int dot = switch (fptnServiceState.getConnectionState()) {
-                case CONNECTED -> R.color.secondary;
-                case DISCONNECTED -> R.color.gray;
-                case BLOCKED -> R.color.danger;
-                default -> R.color.yellow;
+                case CONNECTED -> R.attr.pvAccent;
+                case DISCONNECTED -> R.attr.pvMuted;
+                case BLOCKED -> R.attr.pvDanger;
+                default -> R.attr.pvWarn;
             };
-            findViewById(R.id.status_dot).setBackgroundTintList(getColorStateList(dot));
-            findViewById(R.id.server_card).setEnabled(!activeState);
-            bottomNavigationView.getMenu().findItem(R.id.menuServers).setEnabled(!activeState);
-            if (activeState && serversBack.isEnabled()) {
-                bottomNavigationView.setSelectedItemId(R.id.menuHome);
-            }
-            settingsMenuItem.setEnabled(!activeState);
+            findViewById(R.id.status_dot).setBackgroundTintList(android.content.res.ColorStateList.valueOf(color(dot)));
+            findViewById(R.id.server_hint).setVisibility(activeState ? View.VISIBLE : View.GONE);
+            showNextServer();
 
             // we can't show Snackbar from viewModel
             PVNClientException exception = fptnServiceState.getException();
@@ -314,8 +325,17 @@ public class HomeActivity extends AppCompatActivity {
                 return navigation.onNavigationItemSelected(item);
             }
             boolean servers = item.getItemId() == R.id.menuServers;
-            findViewById(R.id.home_page).setVisibility(servers ? View.GONE : View.VISIBLE);
-            findViewById(R.id.server_page).setVisibility(servers ? View.VISIBLE : View.GONE);
+            View incoming = findViewById(servers ? R.id.server_page : R.id.home_page);
+            View outgoing = findViewById(servers ? R.id.home_page : R.id.server_page);
+            if (incoming.getVisibility() != View.VISIBLE) {
+                outgoing.animate().cancel();
+                outgoing.setVisibility(View.GONE);
+                incoming.setVisibility(View.VISIBLE);
+                incoming.setTranslationX((servers ? 24 : -24) * getResources().getDisplayMetrics().density);
+                incoming.setAlpha(0f);
+                incoming.animate().alpha(1f).translationX(0f).setDuration(220)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+            }
             serversBack.setEnabled(servers);
             if (servers) {
                 refreshServers();
@@ -418,7 +438,9 @@ public class HomeActivity extends AppCompatActivity {
         serverList.setOnItemClickListener((parent, view, position, id) -> {
             for (int i = 0; i < spinnerServers.getCount(); i++) {
                 if (spinnerServers.getItemIdAtPosition(i) == id) {
+                    appearance().edit().putLong("next_server", id).apply();
                     spinnerServers.setSelection(i);
+                    showNextServer();
                     bottomNavigationView.setSelectedItemId(R.id.menuHome);
                     serverSearch.setText("");
                     return;
@@ -444,11 +466,43 @@ public class HomeActivity extends AppCompatActivity {
         if (selected >= 0) serverList.setItemChecked(selected, true);
     }
 
+    private void showNextServer() {
+        TextView label = findViewById(R.id.next_server_label);
+        label.setVisibility(View.GONE);
+        if (!startStopButton.isChecked() || !appearance().contains("next_server")) return;
+        ServerEntity server = (ServerEntity) spinnerServers.getSelectedItem();
+        if (server != null) {
+            label.setText(getString(R.string.next_server, server.getName()));
+            label.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void connectSelected() {
+        ServerEntity server = (ServerEntity) spinnerServers.getSelectedItem();
+        if (server == null) server = ServerEntity.AUTO;
+        FptnService.startToConnect(this, server);
+        appearance().edit().remove("next_server").apply();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        serversBack.setEnabled(intent.getBooleanExtra(SHOW_SERVERS, false));
+    }
+
     private void updateSpinnerSelection() {
         if (spinnerServers.getAdapter() != null
                 && spinnerServers.getAdapter() instanceof ServerEntityAdapter serverEntityAdapter) {
             List<ServerEntity> serverEntityList = serverEntityAdapter.getServerEntityList();
             if (serverEntityList != null && !serverEntityList.isEmpty()) {
+                long requested = appearance().getLong("next_server", Long.MIN_VALUE);
+                for (int i = 0; i < serverEntityList.size(); i++) {
+                    if (serverEntityList.get(i).getId() == requested) {
+                        spinnerServers.setSelection(i);
+                        return;
+                    }
+                }
                 if (SharedPrefUtils.getResetSelectedServerEnabled(this)) {
                     spinnerServers.setSelection(0);
                 } else {
@@ -483,7 +537,7 @@ public class HomeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
-        XLog.tag(TAG).d("Activity resumed");
+        viewModel.refreshServerListFromDB();
 
         if (!isFinishing() && !isDestroyed()) {
             boolean servers = serversBack.isEnabled() || getIntent().getBooleanExtra(SHOW_SERVERS, false);
@@ -520,6 +574,8 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void disconnectedStateUiItems() {
+        findViewById(R.id.center_top).setVisibility(View.INVISIBLE);
+        findViewById(R.id.center_bottom).setVisibility(View.INVISIBLE);
         ViewUtils.hideView(connectionTimeFrame);
         ViewUtils.hideView(serverInfoFrame);
         ViewUtils.hideView(homeTrafficFrame);
@@ -536,6 +592,8 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void connectedStateUiItems() {
+        findViewById(R.id.center_top).setVisibility(View.GONE);
+        findViewById(R.id.center_bottom).setVisibility(View.GONE);
         ViewUtils.showView(connectionTimeFrame);
         ViewUtils.showView(serverInfoFrame);
         ViewUtils.showView(homeTrafficFrame);
@@ -735,7 +793,7 @@ public class HomeActivity extends AppCompatActivity {
             startStopButton.setChecked(false);
         } else {
             viewModel.getServiceStateMutableLiveData().postValue(FptnServiceState.FAKE_CONNECTING);
-            FptnService.startToConnect(this, (ServerEntity) spinnerServers.getSelectedItem());
+            connectSelected();
         }
     }
 
@@ -766,7 +824,7 @@ public class HomeActivity extends AppCompatActivity {
                     // Request to add a custom tile service
                     statusBarManager.requestAddTileService(
                             new ComponentName(this, FptnTileService.class),
-                            "FPTN",
+                            "PusyaVPN",
                             Icon.createWithResource(this, R.drawable.ic_logo),
                             this.getMainExecutor(),
                             (resultCode) -> {
@@ -797,7 +855,7 @@ public class HomeActivity extends AppCompatActivity {
     private final ActivityResultLauncher<Intent> vpnPermissionActivityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), activityResult -> {
                 if (activityResult != null && activityResult.getResultCode() == RESULT_OK) {
-                    FptnService.startToConnect(this, (ServerEntity) spinnerServers.getSelectedItem());
+                    connectSelected();
                 } else {
                     showVpnSetupErrorDialog();
                 }

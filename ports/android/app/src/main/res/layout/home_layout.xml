@@ -5,7 +5,7 @@
     android:id="@+id/settings_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/application_background"
+    android:background="?attr/pvBackdrop"
     android:fitsSystemWindows="true">
 
     <!-- Warning pinned to top, outside scrollable content -->
@@ -35,7 +35,7 @@
             android:layout_marginStart="6dp"
             android:gravity="center"
             android:text="@string/permission_warning_text"
-            android:textColor="@color/white"
+            android:textColor="?attr/pvText"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -51,9 +51,11 @@
 
         <ScrollView
             android:id="@+id/home_page"
+            android:fillViewport="true"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
             <LinearLayout
+                android:id="@+id/home_content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
@@ -68,7 +70,7 @@
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textSize="16sp"
                         android:layout_weight="1"
                         android:fontFamily="sans-serif-medium"
@@ -78,10 +80,15 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:src="@drawable/ic_baseline_share_24"
-                        app:tint="@color/gray"
+                        app:tint="?attr/pvMuted"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/menu_share" />
                 </LinearLayout>
+                <Space
+                    android:id="@+id/center_top"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -104,7 +111,7 @@
                             android:id="@+id/home_connection_status"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textSize="20sp"
                             android:layout_marginStart="9dp"
                             android:fontFamily="sans-serif-medium"
@@ -122,14 +129,14 @@
                             android:id="@+id/home_connection_timer_label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/gray"
+                            android:textColor="?attr/pvMuted"
                             android:textSize="13sp"
                             android:text="@string/pusya_session" />
                         <TextView
                             android:id="@+id/home_connection_timer"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/gray"
+                            android:textColor="?attr/pvMuted"
                             android:textSize="13sp"
                             android:layout_marginStart="5dp"
                             android:text="@string/zero_time" />
@@ -160,14 +167,14 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/gray"
+                        android:textColor="?attr/pvMuted"
                         android:textSize="12sp"
                         android:text="@string/pusya_server" />
                     <TextView
                         android:id="@+id/home_connected_server_name"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-medium"
                         android:layout_marginTop="4dp" />
@@ -193,7 +200,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/gray"
+                            android:textColor="?attr/pvMuted"
                             android:textSize="12sp"
                             android:paddingStart="14dp"
                             android:text="@string/pusya_server" />
@@ -211,12 +218,17 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/gray"
+                        android:textColor="?attr/pvMuted"
                         android:textSize="26sp"
                         android:paddingEnd="16dp"
                         android:importantForAccessibility="no"
                         android:text="›" />
                 </LinearLayout>
+                <TextView
+                    android:id="@+id/next_server_label"
+                    style="@style/DetailLabel"
+                    android:paddingTop="10dp"
+                    android:visibility="gone" />
                 <LinearLayout
                     android:id="@+id/home_traffic_frame"
                     android:layout_width="match_parent"
@@ -238,14 +250,14 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/gray"
+                                android:textColor="?attr/pvMuted"
                                 android:textSize="12sp"
                                 android:text="@string/pusya_download" />
                             <TextView
                                 android:id="@+id/home_download_speed"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/white"
+                                android:textColor="?attr/pvText"
                                 android:textSize="16sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:layout_marginTop="4dp"
@@ -254,7 +266,7 @@
                                 android:id="@+id/home_download_traffic"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/gray"
+                                android:textColor="?attr/pvMuted"
                                 android:textSize="12sp"
                                 android:layout_marginTop="4dp"
                                 android:text="0 B" />
@@ -272,14 +284,14 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/gray"
+                                android:textColor="?attr/pvMuted"
                                 android:textSize="12sp"
                                 android:text="@string/pusya_upload" />
                             <TextView
                                 android:id="@+id/home_upload_speed"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/white"
+                                android:textColor="?attr/pvText"
                                 android:textSize="16sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:layout_marginTop="4dp"
@@ -288,7 +300,7 @@
                                 android:id="@+id/home_upload_traffic"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/gray"
+                                android:textColor="?attr/pvMuted"
                                 android:textSize="12sp"
                                 android:layout_marginTop="4dp"
                                 android:text="0 B" />
@@ -305,6 +317,11 @@
                         android:padding="12dp"
                         android:background="@drawable/round_settings_back_white10_20" />
                 </LinearLayout>
+                <Space
+                    android:id="@+id/center_bottom"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
             </LinearLayout>
         </ScrollView>
         <LinearLayout
@@ -317,16 +334,22 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/white"
+                android:textColor="?attr/pvText"
                 android:textSize="22sp"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/pusya_servers" />
+            <TextView
+                android:id="@+id/server_hint"
+                style="@style/DetailLabel"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                android:text="@string/vpn_on_hint" />
             <EditText
                 android:id="@+id/server_search"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/pusya_search"
-                android:textColorHint="@color/gray"
+                android:textColorHint="?attr/pvMuted"
                 android:inputType="text"
                 android:singleLine="true"
                 android:imeOptions="actionDone"
@@ -339,7 +362,7 @@
                 android:id="@+id/servers_empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/gray"
+                android:textColor="?attr/pvMuted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="20dp"
@@ -351,7 +374,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:clipToOutline="true"
-                android:divider="@color/divider"
+                android:divider="?attr/pvLine"
                 android:dividerHeight="1dp"
                 android:choiceMode="singleChoice" />
         </LinearLayout>
@@ -359,7 +382,7 @@
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavBar"
-        android:background="@color/primary"
+        android:background="?attr/pvBg"
         app:elevation="0dp"
         app:itemIconTint="@color/nav_color"
         app:itemTextColor="@color/nav_color"

@@ -90,7 +90,7 @@ public class TokenUtils {
                 }
             }
         } catch (IOException e) {
-            XLog.tag(TAG).e("Failed to decode/parse FPTN token: %s", e.getMessage());
+            XLog.tag(TAG).e("Failed to parse access key");
             throw new PVNClientException(ErrorCode.ACCESS_TOKEN_FORMAT_ERROR);
         }
 

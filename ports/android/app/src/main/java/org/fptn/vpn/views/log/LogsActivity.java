@@ -39,7 +39,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.util.Arrays;
 
-public class LogsActivity extends AppCompatActivity {
+public class LogsActivity extends org.fptn.vpn.views.PusyaActivity {
 
     private TextView tvLogs;
 
@@ -121,7 +121,7 @@ public class LogsActivity extends AppCompatActivity {
 //import java.io.BufferedReader;
 //import java.util.Arrays;
 //
-//public class LogsActivity extends AppCompatActivity {
+//public class LogsActivity extends org.fptn.vpn.views.PusyaActivity {
 //
 //    private TextView tvLogs;
 //

@@ -148,6 +148,12 @@
             android:stopWithTask="false"
             tools:ignore="ForegroundServicePermission"> <!--add this to turn off warning-->
         </service>
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data android:name="autoStoreLocales" android:value="true" />
+        </service>
     </application>
 
 </manifest>

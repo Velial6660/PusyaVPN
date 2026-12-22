@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/application_background"
+    android:background="?attr/pvBackdrop"
     android:fitsSystemWindows="true"
     android:fillViewport="true">
 
@@ -29,8 +29,8 @@
         android:autoLink="none"
         android:clickable="true"
         android:linksClickable="true"
-        android:textColorLink="@color/secondary"
-        android:textColor="@color/gray"
+        android:textColorLink="?attr/pvAccent"
+        android:textColor="?attr/pvMuted"
         android:textSize="16sp" />
 
     <TextView
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:text="@string/pusya_key"
-        android:textColor="@color/gray" />
+        android:textColor="?attr/pvMuted" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -61,8 +61,8 @@
             android:maxHeight="150dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:textColor="@color/white"
-            android:textColorHint="@color/hint"
+            android:textColor="?attr/pvText"
+            android:textColorHint="?attr/pvHint"
             android:textSize="16sp" />
 
         <ImageView
@@ -73,7 +73,7 @@
             android:contentDescription="@string/paste_button"
             android:padding="10dp"
             android:src="@drawable/ic_content_paste_24"
-            app:tint="@color/secondary" />
+            app:tint="?attr/pvAccent" />
 
         <ImageView
             android:id="@+id/fptn_clear_icon"
@@ -83,7 +83,7 @@
             android:contentDescription="@string/clear_button"
             android:padding="10dp"
             android:src="@drawable/ic_baseline_close_24"
-            app:tint="@color/secondary" />
+            app:tint="?attr/pvAccent" />
 
     </LinearLayout>
 
@@ -96,7 +96,7 @@
         android:padding="8dp"
         android:text="@string/login_button"
         android:textAllCaps="false"
-        android:textColor="@color/primary"
+        android:textColor="?attr/pvOnAccent"
         android:textSize="16sp" />
 
     <TextView
@@ -108,7 +108,7 @@
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="20dp"
         android:text=""
-        android:textColor="@color/yellow" />
+        android:textColor="?attr/pvWarn" />
 
 </LinearLayout>
 

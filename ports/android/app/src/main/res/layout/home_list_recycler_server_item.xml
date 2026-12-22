@@ -17,7 +17,7 @@
         android:layout_alignParentTop="true"
         android:importantForAccessibility="no"
         app:srcCompat="@drawable/ic_logo"
-        app:tint="@color/secondary" />
+        app:tint="?attr/pvAccent" />
 
     <TextView
         android:id="@+id/tv_country_flag_emoji"
@@ -50,7 +50,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/white"
+            android:textColor="?attr/pvText"
             android:fontFamily="sans-serif-medium"
             android:textSize="15sp"
             tools:text="United Kingdom" />
@@ -65,7 +65,7 @@
             android:importantForAccessibility="no"
             android:visibility="gone"
             app:srcCompat="@drawable/ic_logo"
-            app:tint="@color/secondary" />
+            app:tint="?attr/pvAccent" />
     </LinearLayout>
 
     <!-- Вторая строка: маленький значок доступности и пинг (прижаты к флагу) -->
@@ -96,7 +96,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAlignment="viewEnd"
-            android:textColor="@color/secondary"
+            android:textColor="?attr/pvAccent"
             android:textSize="12sp"
             android:visibility="gone"
             tools:text="9999ms"

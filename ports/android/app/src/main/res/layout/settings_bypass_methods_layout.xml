@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:background="@drawable/application_background"
+    android:background="?attr/pvBackdrop"
     android:orientation="vertical">
 
     <ScrollView
@@ -22,23 +22,9 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="30dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_logo_24" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginTop="10dp"
-                android:text="@string/bypass_methods_title"
-                android:textColor="@color/white"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+
+            <TextView style="@style/ScreenTitle" android:paddingHorizontal="18dp" android:text="@string/bypass_methods_title" />
 
             <!--Connection strategy-->
             <LinearLayout
@@ -74,7 +60,7 @@
                         android:layout_centerVertical="true"
                         android:layout_toEndOf="@id/connection_strategy_image_view"
                         android:text="@string/connection_strategy_title"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </RelativeLayout>
@@ -136,7 +122,7 @@
                         android:layout_centerVertical="true"
                         android:layout_toEndOf="@id/bypass_method_image_view"
                         android:text="@string/bypass_methods_title"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </RelativeLayout>
@@ -235,7 +221,7 @@
                         android:layout_centerVertical="true"
                         android:layout_toEndOf="@id/sni_image_view"
                         android:text="@string/your_current_sni"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textStyle="normal" />
 
                     <TextView
@@ -249,7 +235,7 @@
                         android:paddingLeft="12dp"
                         android:paddingRight="12dp"
                         android:text="@string/default_sni"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textStyle="normal" />
 
                     <ImageView
@@ -261,7 +247,7 @@
                         android:layout_centerVertical="true"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_outline_arrow_forward_ios_16"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textStyle="bold" />
                 </RelativeLayout>
 
@@ -274,7 +260,7 @@
                     android:paddingRight="10dp"
                     android:paddingBottom="5dp"
                     android:text="@string/sni_text_description"
-                    android:textColor="@color/gray"
+                    android:textColor="?attr/pvMuted"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -317,7 +303,7 @@
                         android:layout_centerVertical="true"
                         android:layout_toEndOf="@id/sql_server_icon"
                         android:text="@string/auto_sni_label"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textStyle="normal" />
 
                 </RelativeLayout>
@@ -340,7 +326,7 @@
                         android:layout_toEndOf="@id/sql_server_icon"
                         android:text="@string/loaded_sni_label"
                         android:paddingEnd="5dp"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textStyle="normal" />
 
                     <TextView
@@ -352,7 +338,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginEnd="24dp"
                         android:text="456"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textStyle="normal" />
                 </LinearLayout>
 
@@ -379,7 +365,7 @@
 <!--                        android:padding="0dp"-->
 <!--                        android:text="@string/load_sni_from_file"-->
 <!--                        android:textAllCaps="false"-->
-<!--                        android:textColor="@color/primary"-->
+<!--                        android:textColor="?attr/pvOnAccent"-->
 <!--                        android:textSize="12sp"-->
 <!--                        android:includeFontPadding="false" />-->
 
@@ -400,7 +386,7 @@
 <!--                        android:padding="0dp"-->
 <!--                        android:text="@string/delete_loaded_sni"-->
 <!--                        android:textAllCaps="false"-->
-<!--                        android:textColor="@color/primary"-->
+<!--                        android:textColor="?attr/pvOnAccent"-->
 <!--                        android:textSize="12sp"-->
 <!--                        android:includeFontPadding="false" />-->
 <!--                </LinearLayout>-->
@@ -426,7 +412,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="12dp"
                             android:text="@string/server_label"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textStyle="normal" />
 
                         <TextView
@@ -437,7 +423,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginEnd="24dp"
                             android:text="@string/server_label"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textStyle="normal" />
                     </RelativeLayout>
 
@@ -453,7 +439,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="12dp"
                             android:text="@string/checking_current_sni"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textStyle="normal" />
 
                         <TextView
@@ -464,7 +450,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginEnd="24dp"
                             android:text="@string/default_sni"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textStyle="normal" />
 
                     </RelativeLayout>
@@ -495,7 +481,7 @@
                             android:layout_marginTop="12dp"
                             android:layout_marginEnd="24dp"
                             android:text="@string/server_label"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textStyle="normal" />
                     </RelativeLayout>
 
@@ -529,7 +515,7 @@
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavBar"
-        android:background="@color/primary"
+        android:background="?attr/pvBg"
         app:elevation="0dp"
         app:itemIconTint="@color/nav_color"
         app:itemTextColor="@color/nav_color"

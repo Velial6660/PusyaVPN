@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:background="@drawable/application_background"
+    android:background="?attr/pvBackdrop"
     android:orientation="vertical">
 
     <ScrollView
@@ -22,32 +22,17 @@
             android:orientation="vertical"
             android:paddingBottom="8dp">
 
-            <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="30dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_logo_24" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp"
-                android:text="@string/experimental_features_label"
-                android:textColor="@color/white"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+
+            <TextView style="@style/ScreenTitle" android:paddingHorizontal="18dp" android:text="@string/experimental_features_label" />
 
             <!--Screen orientation-->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -57,7 +42,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="@string/orientation_settings_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -76,9 +61,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -88,7 +73,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="@string/ad_block_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -97,7 +82,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="6dp"
                     android:text="@string/ad_block_description"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="12sp"
                     android:alpha="0.7" />
 
@@ -116,9 +101,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -128,7 +113,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="@string/domain_blacklist_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -138,7 +123,7 @@
                     android:layout_marginBottom="6dp"
                     android:alpha="0.7"
                     android:text="@string/domain_blacklist_description"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="12sp" />
 
                 <LinearLayout
@@ -155,7 +140,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/domain_blacklist_enable"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/pvText"
                         android:textSize="14sp" />
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -171,9 +156,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -183,7 +168,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="@string/custom_dns_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -193,7 +178,7 @@
                     android:layout_marginBottom="6dp"
                     android:alpha="0.7"
                     android:text="@string/custom_dns_description"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="12sp" />
 
                 <androidx.appcompat.widget.SwitchCompat
@@ -217,7 +202,7 @@
                     android:digits="0123456789."
                     android:maxLines="1"
                     android:singleLine="true"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textColorHint="#80FFFFFF"
                     android:textSize="14sp" />
 
@@ -227,9 +212,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -239,7 +224,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="@string/speed_notification_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -267,9 +252,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -279,7 +264,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="@string/home_screen_settings_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -299,9 +284,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -311,7 +296,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="@string/connect_failed_help_settings_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -321,7 +306,7 @@
                     android:layout_marginBottom="6dp"
                     android:alpha="0.7"
                     android:text="@string/connect_failed_help_settings_description"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="12sp" />
 
                 <androidx.appcompat.widget.SwitchCompat
@@ -340,9 +325,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -352,7 +337,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:text="@string/auto_fallback_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -386,7 +371,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/auto_fallback_threshold_label"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textSize="14sp" />
 
                         <TextView
@@ -395,7 +380,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:text="6"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -417,9 +402,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -429,7 +414,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:text="@string/reconnection_on_failure_attempts"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -452,7 +437,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/attempts_count"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textSize="14sp" />
 
                         <TextView
@@ -461,7 +446,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:text="35"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -495,7 +480,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/delay_between_attempts"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textSize="14sp" />
 
                         <TextView
@@ -504,7 +489,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:text="1s"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/pvText"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -526,9 +511,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -538,7 +523,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:text="@string/reconnect_on_change"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -565,81 +550,14 @@
 
             </LinearLayout>
 
-            <!--Kill-switch-->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:background="@drawable/round_settings_back_white10_20"
-                android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingTop="16dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="@string/kill_switch_title"
-                    android:textColor="@color/white"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:alpha="0.7"
-                    android:text="@string/kill_switch_description"
-                    android:textColor="@color/white"
-                    android:textSize="12sp" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/kill_switch_switch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:text="@string/kill_switch_enable"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:alpha="0.7"
-                    android:text="@string/kill_switch_system_hint"
-                    android:textColor="@color/white"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/kill_switch_system_button"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:alpha="0.7"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp"
-                    android:text="@string/kill_switch_system_button"
-                    android:textColor="@color/white"
-                    android:textSize="14sp" />
-
-            </LinearLayout>
-
             <!--Quick Settings Tile-->
             <LinearLayout
                 android:id="@+id/tile_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:paddingStart="16dp"
@@ -652,7 +570,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="4dp"
                     android:text="@string/quick_settings_tile_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -662,7 +580,7 @@
                     android:layout_marginBottom="3dp"
                     android:alpha="0.7"
                     android:text="@string/quick_settings_tile_description"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="12sp" />
 
                 <TextView
@@ -676,7 +594,7 @@
                     android:paddingTop="3dp"
                     android:paddingBottom="3dp"
                     android:text="@string/quick_settings_tile_button"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:alpha="0.7"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -685,9 +603,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="18dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="18dp"
                 android:background="@drawable/round_settings_back_white10_20"
                 android:orientation="vertical"
                 android:paddingStart="16dp"
@@ -700,7 +618,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:text="@string/settings_reset_server_title"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -740,7 +658,7 @@
                 android:paddingTop="3dp"
                 android:paddingBottom="3dp"
                 android:text="@string/reset_to_default_button"
-                android:textColor="@color/white"
+                android:textColor="?attr/pvText"
                 android:alpha="0.7"
                 android:textSize="14sp" />
 
@@ -750,7 +668,7 @@
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavBar"
-        android:background="@color/primary"
+        android:background="?attr/pvBg"
         app:elevation="0dp"
         app:itemIconTint="@color/nav_color"
         app:itemTextColor="@color/nav_color"
