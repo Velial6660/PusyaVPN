@@ -75,6 +75,13 @@ public class SettingsActivity extends org.fptn.vpn.views.PusyaActivity {
         setContentView(R.layout.settings_layout);
 
         initializeVariable();
+        if (savedInstanceState == null) animateTab(findViewById(R.id.scrollView), true);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(0, 0);
     }
 
     @SuppressLint("InlinedApi")

@@ -327,14 +327,12 @@ public class HomeActivity extends org.fptn.vpn.views.PusyaActivity {
             boolean servers = item.getItemId() == R.id.menuServers;
             View incoming = findViewById(servers ? R.id.server_page : R.id.home_page);
             View outgoing = findViewById(servers ? R.id.home_page : R.id.server_page);
-            if (incoming.getVisibility() != View.VISIBLE) {
+            boolean returning = bottomNavigationView.getSelectedItemId() == R.id.menuSettings;
+            if (returning || incoming.getVisibility() != View.VISIBLE) {
                 outgoing.animate().cancel();
                 outgoing.setVisibility(View.GONE);
                 incoming.setVisibility(View.VISIBLE);
-                incoming.setTranslationX((servers ? 24 : -24) * getResources().getDisplayMetrics().density);
-                incoming.setAlpha(0f);
-                incoming.animate().alpha(1f).translationX(0f).setDuration(220)
-                        .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+                animateTab(incoming, servers && !returning);
             }
             serversBack.setEnabled(servers);
             if (servers) {
