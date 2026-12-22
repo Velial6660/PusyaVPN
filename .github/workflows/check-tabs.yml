@@ -20,12 +20,19 @@ jobs:
           emulator -avd pvtest -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader >/tmp/avd.log 2>&1 &
           timeout 160 adb wait-for-device || { tail /tmp/avd.log; exit 1; }
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
-          adb root
+          sleep 12
+          for i in {1..8}; do
+            adb wait-for-device
+            adb root || true
+            sleep 4
+            if adb shell id -u | grep -q '^0'; then break; fi
+          done
           adb wait-for-device
           adb shell am force-stop com.google.android.googlesdksetup
           adb shell wm size 720x1560
           adb shell wm density 300
           adb shell input keyevent 82
+          adb shell settings put system screen_off_timeout 1800000
       - run: |
           for i in {1..50}; do
             if gh run view 51195151245 --repo "$GITHUB_REPOSITORY" --json conclusion -q .conclusion | grep -q success; then exit 0; fi
@@ -42,6 +49,7 @@ jobs:
       - run: |
           set -eu
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb wait-for-device
           adb install PusyaVPN_Android_1.0.1-c.apk
           pkg=app.pusyavpn.client.preview101c
           adb shell am start -W -n "$pkg/org.fptn.vpn.views.home.HomeActivity"
