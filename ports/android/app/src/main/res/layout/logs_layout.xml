@@ -22,38 +22,24 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="30dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_logo_24" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginTop="10dp"
-                android:text="@string/logs"
-                android:textColor="?attr/pvText"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+            <TextView style="@style/ScreenTitle" android:paddingHorizontal="18dp"
+                android:text="@string/logs" />
 
                 <TextView
                     android:id="@+id/tv_logs"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="#1A1A1A"
+                    android:background="@drawable/round_settings_back_white10_20"
+                    android:layout_marginHorizontal="18dp"
                     android:fontFamily="monospace"
                     android:padding="8dp"
                     android:text="No logs"
                     android:textColor="?attr/pvText"
                     android:textIsSelectable="true"
-                    android:paddingLeft="2dp"
-                    android:paddingRight="2dp"
-                    android:textSize="8sp" />
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="12sp" />
 
         </LinearLayout>
     </ScrollView>

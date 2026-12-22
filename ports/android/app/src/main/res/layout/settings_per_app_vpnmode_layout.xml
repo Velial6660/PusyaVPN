@@ -21,27 +21,8 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="30dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_per_app_vpn_mode" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginStart="18dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="18dp"
-                android:paddingTop="10dp"
-                android:text="@string/per_app_vpn_settings_title"
-                android:textAlignment="center"
-                android:textColor="?attr/pvText"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+            <TextView style="@style/ScreenTitle" android:paddingHorizontal="18dp"
+                android:text="@string/split_label" />
 
             <TextView
                 android:id="@+id/per_app_russian_notice"

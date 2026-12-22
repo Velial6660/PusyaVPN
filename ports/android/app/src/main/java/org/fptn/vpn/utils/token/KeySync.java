@@ -17,6 +17,7 @@ import org.fptn.vpn.utils.SharedPrefUtils;
 import java.security.KeyStore;
 import java.util.Base64;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -101,15 +102,19 @@ public final class KeySync {
         String username = current.get(0).getUsername();
         if (link == null && !username.equals(p.getString("account", ""))) return R.string.sync_error;
         byte[] key = link == null ? readSecret(p) : KeyPage.secret(link);
-        boolean same = binding != null && KeyPage.fileId(key).equals(p.getString("source", ""));
+        boolean same = link == null || (binding != null && java.util.Arrays.equals(key, readSecret(p)));
         KeyPage page = KeyPage.open(key, KeyPage.fetch(key), username, same ? p.getLong("revision", 0) : 0);
         List<ServerEntity> servers = TokenUtils.parseToken(page.token);
         if (servers.isEmpty()) return R.string.sync_error;
+        HashSet<Integer> retained = new HashSet<>();
         for (ServerEntity next : servers) {
             if (!username.equals(next.getUsername())) return R.string.sync_error;
             for (ServerEntity old : current) {
                 if (old.getPort() == next.getPort() && Objects.equals(old.getHost(), next.getHost())
-                        && old.isCensured() == next.isCensured() && Objects.equals(old.getName(), next.getName())) {
+                        && old.isCensured() == next.isCensured() && Objects.equals(old.getName(), next.getName())
+                        && retained.add(old.getId())) {
+                    next.setId(old.getId());
+                    next.setPingMs(old.getPingMs());
                     next.setSelected(old.isSelected());
                     break;
                 }
@@ -123,26 +128,21 @@ public final class KeySync {
                 cipher.init(Cipher.ENCRYPT_MODE, deviceKey());
                 editor.putString("iv", Base64.getEncoder().encodeToString(cipher.getIV()))
                         .putString("secret", Base64.getEncoder().encodeToString(cipher.doFinal(key)))
-                        .putString("source", KeyPage.fileId(key)).putString("account", username);
+                        .putString("account", username);
             }
-            boolean different = current.size() != servers.size();
-            if (!different) {
-                for (int i = 0; i < servers.size(); i++) {
-                    ServerEntity old = current.get(i);
-                    ServerEntity next = servers.get(i);
-                    next.setPingMs(old.getPingMs());
-                    next.setId(old.getId());
-                    if (!next.equals(old)) different = true;
-                    next.setId(0);
-                }
-            }
+            boolean different = !servers.equals(current);
             if (!db.serverDAO().getServerList().equals(current)) return R.string.sync_error;
             deferred = different && FptnTileService.getServiceStateMutableLiveData().getValue() != ConnectionState.DISCONNECTED;
             if (different && !deferred) {
+                SharedPreferences ui = app.getSharedPreferences("appearance", Context.MODE_PRIVATE);
+                long requested = ui.getLong("next_server", Long.MIN_VALUE);
                 db.runInTransaction(() -> {
                     if (!current.equals(db.serverDAO().getServerList())) throw new IllegalStateException();
                     db.serverDAO().deleteAndInsert(servers);
                 });
+                if (requested > 0 && !retained.contains((int) requested)) {
+                    ui.edit().remove("next_server").apply();
+                }
                 SharedPrefUtils.saveTokenUpdatedDate(app, System.currentTimeMillis());
                 changed.postValue(page.revision);
             }
