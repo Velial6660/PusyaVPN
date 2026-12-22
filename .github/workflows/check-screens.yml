@@ -1,53 +1,60 @@
 name: Check Android screens
 on:
-  push:
-    paths: [.github/workflows/check-screens.yml]
+  workflow_run:
+    workflows: [Android test]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
 permissions:
   actions: read
 jobs:
   screens:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/download-artifact@v5
         with:
           github-token: ${{ github.token }}
-          run-id: 50896281058
-          name: PusyaVPN-Android-1.0.1
+          run-id: ${{ github.event.workflow_run.id || '51146254756' }}
+          name: PusyaVPN-Android-1.0.1-b
       - run: |
           set -eu
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME" results
           sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
-          echo no | avdmanager create avd -n test -k "system-images;android-35;google_apis;x86_64"
+          avdmanager create avd --force -n pvtest -k "system-images;android-35;google_apis;x86_64" --device pixel_5 <<<no
+          emulator -list-avds
           sudo setfacl -m u:"$USER":rw /dev/kvm || sudo chown "$USER" /dev/kvm
-          emulator -avd test -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -skin 1080x2160 >/tmp/avd.log 2>&1 &
-          timeout 160 adb wait-for-device || { tail /tmp/avd.log; exit 1; }
+          emulator -avd pvtest -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader >/tmp/avd.log 2>&1 &
+          timeout 150 adb wait-for-device || { tail /tmp/avd.log; exit 1; }
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
           adb root
           adb wait-for-device
-          adb shell wm size 1080x2160
-          adb shell wm density 440
           adb shell input keyevent 82
-          adb install PusyaVPN_Android_1.0.1-test.apk
-          pkg=app.pusyavpn.client.preview101
-          mkdir results
+          adb install PusyaVPN_Android_1.0.1-b.apk
+          pkg=app.pusyavpn.client.preview101b
           capture() {
             sleep 3
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb exec-out screencap -p > "results/$1.png"
           }
-          adb shell am start -W -n "$pkg/org.fptn.vpn.views.splash.SplashActivity"
+          launch() { adb shell am start -W -n "$pkg/org.fptn.vpn.views.$1"; }
+          launch splash.SplashActivity
           capture login
-          adb shell am start -W -n "$pkg/org.fptn.vpn.views.home.HomeActivity"
-          capture prompt
+          launch home.HomeActivity
+          sleep 3
           adb shell input keyevent 4
-          adb shell am start -W -n "$pkg/org.fptn.vpn.views.home.HomeActivity"
+          launch home.HomeActivity
           capture home
           adb shell am force-stop "$pkg"
           adb shell am start -W -n "$pkg/org.fptn.vpn.views.home.HomeActivity" --ez show_servers true
           capture servers
-          adb shell am start -W -n "$pkg/org.fptn.vpn.views.settings.SettingsActivity"
+          launch settings.SettingsActivity
           capture settings
+          launch experimentalsettings.ExperimentalSettingsActivity
+          capture advanced
           adb logcat -d -b crash | tail -40
       - uses: actions/upload-artifact@v6
         if: always()
