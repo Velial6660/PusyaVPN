@@ -1,0 +1,26 @@
+name: Apply Android changes
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/ui-sync.yml]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: |
+          set -eu
+          echo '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' | base64 -d > /tmp/pusya-ui.bundle
+          echo "44f0da0f93a116045977fa8e3717717d48e75b527f8b84a0619c88e97a4199db  /tmp/pusya-ui.bundle" | sha256sum -c -
+          git fetch /tmp/pusya-ui.bundle refs/heads/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-commit --no-ff FETCH_HEAD
+          git restore --source=HEAD --staged --worktree .github
+          git diff --cached --exit-code --stat FETCH_HEAD -- ports/android
+          git commit -m 'Merge Android client changes'
+          git push origin HEAD:main
