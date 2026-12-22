@@ -53,11 +53,13 @@ public class TrafficSpeedChart extends View {
         paddingPx = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 6, context.getResources().getDisplayMetrics());
 
-        downloadLinePaint.setColor(0xFF2EC4A6);
+        TypedValue tone = new TypedValue();
+        context.getTheme().resolveAttribute(org.fptn.vpn.R.attr.pvAccent, tone, true);
+        downloadLinePaint.setColor(tone.data);
         downloadLinePaint.setStyle(Paint.Style.STROKE);
         downloadLinePaint.setStrokeWidth(2f);
 
-        downloadFillPaint.setColor(0x332EC4A6);
+        downloadFillPaint.setColor((tone.data & 0x00ffffff) | 0x33000000);
         downloadFillPaint.setStyle(Paint.Style.FILL);
 
         uploadLinePaint.setColor(0xFF7AADFF);
@@ -67,7 +69,8 @@ public class TrafficSpeedChart extends View {
         uploadFillPaint.setColor(0x337AADFF);
         uploadFillPaint.setStyle(Paint.Style.FILL);
 
-        gridPaint.setColor(0x14FFFFFF);
+        context.getTheme().resolveAttribute(org.fptn.vpn.R.attr.pvLine, tone, true);
+        gridPaint.setColor(tone.data);
         gridPaint.setStyle(Paint.Style.STROKE);
         gridPaint.setStrokeWidth(1f);
     }

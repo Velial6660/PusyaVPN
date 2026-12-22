@@ -27,28 +27,21 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_centerInParent="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="10dp"
+            android:padding="18dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
+            <TextView style="@style/ScreenTitle" android:text="@string/pusya_key" />
             <TextView
                 android:id="@+id/fptn_login_html_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="16dp"
                 android:autoLink="none"
                 android:clickable="true"
                 android:linksClickable="true"
@@ -59,7 +52,7 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="88dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/round_back_white10_20"
                 android:gravity="center_vertical"
@@ -108,7 +101,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center"
                 android:orientation="horizontal">
 
@@ -123,7 +116,7 @@
                     android:padding="8dp"
                     android:text="@string/cancel_button"
                     android:textAllCaps="false"
-                    android:textColor="?attr/pvOnAccent"
+                    android:textColor="?attr/pvText"
                     android:textSize="16sp" />
 
                 <Button
