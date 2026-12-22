@@ -18,21 +18,21 @@ PusyaVPN connects your computer or phone to a VPN using an FPTN access key. The 
 
 | Platform | Installer | Version |
 | --- | --- | --- |
-| [Windows 10 and 11 · x64](#windows) | `PusyaVPN_1.1.1_x64-setup.exe` | 1.1.1 |
-| [Android 8.0 or later](#android) | `PusyaVPN_Android_1.0.0.1-test.apk` | 1.0.0.1 · test build |
-| [Ryoku and Arch Linux · x86_64](#linux) | `pusyavpn-1.1.1-5-x86_64.pkg.tar.zst` | 1.1.1-5 |
+| [Windows 10 and 11 · x64](#windows) | [PusyaVPN_1.1.1_x64-setup.exe](https://github.com/Velial6660/PusyaVPN/releases/download/v1.1.1/PusyaVPN_1.1.1_x64-setup.exe) | 1.1.1 |
+| [Android 8.0 or later](#android) | [PusyaVPN_Android_1.0.1.apk](https://github.com/Velial6660/PusyaVPN/releases/download/v1.1.1/PusyaVPN_Android_1.0.1.apk) | 1.0.1 |
+| [Ryoku and Arch Linux · x86_64](#linux) | [pusyavpn-1.1.1-7-x86_64.pkg.tar.zst](https://github.com/Velial6660/PusyaVPN/releases/download/v1.1.1/pusyavpn-1.1.1-7-x86_64.pkg.tar.zst) | 1.1.1-7 |
 
-No installers have been published on the [Releases page](https://github.com/Velial6660/PusyaVPN/releases) yet. Ask the project owner for the file listed above. **Code → Download ZIP** downloads the source code. To build it yourself, see the [build guide](BUILD.md).
+Download a file above or open the [latest release](https://github.com/Velial6660/PusyaVPN/releases/latest). [Build from source](BUILD.md).
 
 <details>
 <summary>Verify a download with SHA-256</summary>
 
-In the download folder, run `Get-FileHash .\PusyaVPN_1.1.1_x64-setup.exe -Algorithm SHA256` in PowerShell or `sha256sum ./pusyavpn-1.1.1-5-x86_64.pkg.tar.zst` on Linux. For the APK, substitute its filename. Compare the result with the matching line below. If the values differ, check the version with the owner before installing.
+In the download folder, run `Get-FileHash .\PusyaVPN_1.1.1_x64-setup.exe -Algorithm SHA256` in PowerShell or `sha256sum ./pusyavpn-1.1.1-7-x86_64.pkg.tar.zst` on Linux. For the APK, substitute its filename. Compare the result with the matching line below. If the values differ, check the version with the owner before installing.
 
 ```text
 b3a9bbb5f844c3a599bf5fad7536d6bc86b2dff94036665b7867cab05876fdda  PusyaVPN_1.1.1_x64-setup.exe
-af84562dc4af4f14535aa6271e297e4d13e35783ed995d8187736c0bf706ae3f  PusyaVPN_Android_1.0.0.1-test.apk
-d9006e40eb1901425ef03626116f91ddd7c930e92eb2486f43b382cbdb647af4  pusyavpn-1.1.1-5-x86_64.pkg.tar.zst
+1c02da19ce937899cac740d14d48f7c06077f579fbf8d8ed6b8ef7000ac86b0e  PusyaVPN_Android_1.0.1.apk
+d792f46d32b51a596426675d948f7ee9640381859b8a91b283490b21877d3020  pusyavpn-1.1.1-7-x86_64.pkg.tar.zst
 ```
 
 </details>
@@ -52,14 +52,14 @@ Closing the window hides it in the system tray. To exit completely, right-click 
 <a id="android"></a>
 ## Android
 
-This debug build is for testing and may appear as **PusyaVPN debug**. The APK supports ARM64, ARMv7 and x86_64.
+Signed APK for ARM64, ARMv7 and x86_64. Version 1.0.1 installs alongside preview C. Add your key again.
 
 1. Open the APK from Downloads. If Android asks for permission to install from this source, grant it only to the app you used to open the trusted APK. You can turn the permission off again after installation.
 2. Copy your key from the bot. In PusyaVPN, select **Tap to paste your key** or the paste icon, then tap **Add key**.
 3. On the home screen, choose a server and tap the connection button. Approve the Android VPN connection request.
 4. Once connected, you'll see the server name and connection time. Tap the same button to disconnect.
 
-**To replace a key**, go to **Settings → Update token** and paste the current key. If another VPN is running on your phone, disconnect it first.
+Open **Settings → Automatic key updates**, paste your personal link from the bot and tap **Link**. The app checks at startup and hourly while running. A new key takes effect after disconnecting. Field testing of key updates and Kill Switch is still pending.
 
 <a id="linux"></a>
 ## Linux
@@ -69,7 +69,7 @@ The package targets Ryoku and Arch Linux x86_64. It includes the desktop client,
 1. Open a terminal in the folder containing the downloaded package and install it.
 
    ```bash
-   sudo pacman -U ./pusyavpn-1.1.1-5-x86_64.pkg.tar.zst
+   sudo pacman -U ./pusyavpn-1.1.1-7-x86_64.pkg.tar.zst
    ```
 
 2. Open **PusyaVPN** from your application menu or run `pusyavpn` as your regular user.

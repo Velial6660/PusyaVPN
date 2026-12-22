@@ -17,7 +17,7 @@
 ### Ryoku и Arch Linux
 
 ```sh
-sudo pacman -U ./dist/pusyavpn-1.1.1-5-x86_64.pkg.tar.zst
+sudo pacman -U ./dist/pusyavpn-1.1.1-7-x86_64.pkg.tar.zst
 pusyavpn
 ```
 
