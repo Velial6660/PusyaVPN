@@ -1,0 +1,46 @@
+name: Android release
+on:
+  push:
+    paths: [.github/workflows/android-release.yml]
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - working-directory: ports/android
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://github.com/fptn-project/FptnClient-Android/releases/download/1.3.28.0/fptn-android-1.3.28.0-all-platforms-universal.apk -o /tmp/fptn.apk
+          echo "a7e51f50313cde6e419061abfa83dbe7c3f83fdf49bcdcf7e714bec725cc65a0  /tmp/fptn.apk" | sha256sum -c -
+          unzip -q /tmp/fptn.apk 'lib/*/libfptn_native_lib.so' -d /tmp/native
+          bash gradlew --no-daemon -PprebuiltNativeDir=/tmp/native/lib :app:assembleFossRelease :app:testFossReleaseUnitTest
+          grep -h '<testsuite ' app/build/test-results/testFossReleaseUnitTest/TEST-*.xml
+          apk=$(find app/build/outputs/apk/foss/release -name '*universal*unsigned.apk' -print -quit)
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/aapt" dump badging "$apk" > /tmp/metadata
+          grep -F "package: name='app.pusyavpn.client' versionCode='1001000' versionName='1.0.1'" /tmp/metadata
+          grep -Fx "application-label:'PusyaVPN'" /tmp/metadata
+          if grep -q '^application-debuggable' /tmp/metadata; then exit 1; fi
+          "$tools/zipalign" -c 4 "$apk"
+          mkdir -p "$RUNNER_TEMP/release"
+          cp "$apk" "$RUNNER_TEMP/release/PusyaVPN-unsigned.apk"
+          cp "$tools/lib/apksigner.jar" "$RUNNER_TEMP/release/"
+          sha256sum "$RUNNER_TEMP/release/"*
+      - uses: actions/upload-artifact@v6
+        with:
+          name: PusyaVPN-signing
+          path: ${{ runner.temp }}/release
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
