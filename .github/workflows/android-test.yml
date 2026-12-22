@@ -27,6 +27,7 @@ jobs:
           unzip -q /tmp/fptn.apk 'lib/*/libfptn_native_lib.so' -d /tmp/native
           sed -i 's/>PusyaVPN<\//>PusyaVPN 1.0.1 B<\//' app/src/main/res/values/strings.xml
           bash gradlew -Ppreview --no-daemon -PprebuiltNativeDir=/tmp/native/lib :app:assembleFossDebug :app:testFossDebugUnitTest
+          test -s app/build/test-results/testFossDebugUnitTest/TEST-org.fptn.vpn.utils.token.KeyPageTest.xml
           grep -h '<testsuite ' app/build/test-results/testFossDebugUnitTest/TEST-*.xml
           apk=app/build/outputs/apk/foss/debug/app-foss-universal-debug.apk
           tools="$ANDROID_HOME/build-tools/36.0.0"
