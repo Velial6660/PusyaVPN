@@ -1,16 +1,16 @@
 <resources>
     <style name="Base.Theme.FptnClient" parent="@style/Theme.AppCompat.NoActionBar">
-        <item name="pvBg">#12151b</item>
-        <item name="pvSurface">#1a1e26</item>
-        <item name="pvRaised">#232835</item>
-        <item name="pvLine">#2a3040</item>
-        <item name="pvText">#eef1f6</item>
-        <item name="pvMuted">#8b93a6</item>
-        <item name="pvHint">#8290a5</item>
-        <item name="pvAccent">#2ec4a6</item>
-        <item name="pvOnAccent">#06221c</item>
-        <item name="pvWarn">#f2b84b</item>
-        <item name="pvDanger">#ef6461</item>
+        <item name="pvBg">@color/pv_12151b</item>
+        <item name="pvSurface">@color/pv_1a1e26</item>
+        <item name="pvRaised">@color/pv_232835</item>
+        <item name="pvLine">@color/pv_2a3040</item>
+        <item name="pvText">@color/pv_eef1f6</item>
+        <item name="pvMuted">@color/pv_8b93a6</item>
+        <item name="pvHint">@color/pv_8290a5</item>
+        <item name="pvAccent">@color/pv_2ec4a6</item>
+        <item name="pvOnAccent">@color/pv_06221c</item>
+        <item name="pvWarn">@color/pv_f2b84b</item>
+        <item name="pvDanger">@color/pv_ef6461</item>
         <item name="pvBackdrop">?attr/pvBg</item>
         <item name="android:windowBackground">?attr/pvBg</item>
         <item name="android:textColorHint">?attr/pvHint</item>
@@ -20,8 +20,8 @@
         <item name="android:statusBarColor">?attr/pvBg</item>
         <item name="android:navigationBarColor">?attr/pvBg</item>
         <item name="android:colorBackground">?attr/pvBg</item>
-        <item name="android:textColorPrimary">?attr/pvText</item>
-        <item name="android:textColorSecondary">?attr/pvMuted</item>
+        <item name="android:textColorPrimary">@color/pv_text_primary</item>
+        <item name="android:textColorSecondary">@color/pv_text_secondary</item>
         <item name="android:textColorLink">?attr/pvAccent</item>
         <item name="colorPrimary">?attr/pvSurface</item>
         <item name="colorAccent">?attr/pvAccent</item>
